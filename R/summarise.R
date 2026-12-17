@@ -66,7 +66,7 @@ comp_to_proportion <- function(mu, VA, VR, basis,
     J <- comp_ilr_jacobian(Ey, basis)
     EJ <- J
     VAy <- J %*% VA %*% t(J)
-    VF <- if (fixed_variance == "include") comp_fixed_effect_cov(mu, k) else 0
+    VF <- if (fixed_variance == "include") fixed_effect_cov(mu, k) else 0
     VPy <- J %*% (VP + VF) %*% t(J)
   } else {
     if (is.null(seed)) {
@@ -182,7 +182,7 @@ comp_logratio_summaries <- function(VA, VP, basis, weights, skip_h2 = NULL) {
 #' @export
 comp_coord_summaries <- function(VA, VP, basis) {
   lab <- attr(basis, "contrasts")
-  if (is.null(lab)) lab <- comp_contrast_labels(basis)
+  if (is.null(lab)) lab <- contrast_labels(basis)
   contrast_summaries(VA, VP, diag(ncol(basis)), lab, "coord")
 }
 
@@ -202,8 +202,8 @@ comp_coord_summaries <- function(VA, VP, basis) {
 #' @family composition tools
 #' @export
 #' @examples
-#' comp_fixed_effect_cov(rbind(c(0, 1), c(1, 1), c(2, 1)), 2)
-comp_fixed_effect_cov <- function(mu, k) {
+#' fixed_effect_cov(rbind(c(0, 1), c(1, 1), c(2, 1)), 2)
+fixed_effect_cov <- function(mu, k) {
   if (!is.matrix(mu) || nrow(mu) < 2) return(matrix(0, k, k))
   M <- sweep(mu, 2, colMeans(mu))
   crossprod(M) / nrow(mu)
@@ -222,7 +222,7 @@ contrast_summaries <- function(VA, VP, W, labels, what, skip_h2 = NULL) {
   h2 <- h2[!names(h2) %in% skip_h2]
   m <- ncol(W)
   if (m < 2) return(h2)
-  pr <- comp_pair_index(m)
+  pr <- pair_index(m)
   rG <- stats::cov2cor(GA)[pr]
   names(rG) <- paste0("rG_", what, "[", labels[pr[, 1]], " ~ ",
                       labels[pr[, 2]], "]")

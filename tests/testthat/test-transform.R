@@ -205,6 +205,6 @@ test_that("comp_variation_matrix() gives log-ratio variances and is basis-free",
                ignore_attr = TRUE)
 })
 
-test_that("comp_pair_index() lists pairs i < j in order", {
-  expect_equal(comp_pair_index(3), rbind(c(1, 2), c(1, 3), c(2, 3)))
+test_that("pair_index() lists pairs i < j in order", {
+  expect_equal(pair_index(3), rbind(c(1, 2), c(1, 3), c(2, 3)))
 })

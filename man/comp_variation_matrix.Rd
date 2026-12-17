@@ -30,15 +30,15 @@ comp_variation_matrix(diag(2), B)
 }
 \seealso{
 Other composition tools: 
-\code{\link{comp_check_composition}()},
+\code{\link{check_composition}()},
 \code{\link{comp_closure}()},
-\code{\link{comp_fixed_effect_cov}()},
 \code{\link{comp_ilr}()},
 \code{\link{comp_ilr_basis}()},
 \code{\link{comp_ilr_jacobian}()},
-\code{\link{comp_pair_index}()},
 \code{\link{comp_replace_zeros}()},
 \code{\link{comp_sbp_basis}()},
-\code{\link{comp_to_proportion}()}
+\code{\link{comp_to_proportion}()},
+\code{\link{fixed_effect_cov}()},
+\code{\link{pair_index}()}
 }
 \concept{composition tools}

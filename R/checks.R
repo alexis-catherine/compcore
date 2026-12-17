@@ -5,12 +5,12 @@
 
 #' Check a composition or a basis
 #'
-#' `comp_check_composition()` returns `Y` as a numeric matrix with rows
+#' `check_composition()` returns `Y` as a numeric matrix with rows
 #' summing to 1, or stops with a message that says how to fix the problem.
 #' Rows summing to 100 are read as percentages, with a message; other rows
 #' that do not sum to 1 are rescaled, with a warning that gives the range
 #' of row sums. Unnamed parts are named `p1, p2, ...`.
-#' `comp_check_basis()` stops unless `basis` is a `D x (D-1)` matrix with
+#' `check_basis()` stops unless `basis` is a `D x (D-1)` matrix with
 #' orthonormal columns that sum to zero.
 #'
 #' These are experimental: their names and arguments may change.
@@ -21,14 +21,14 @@
 #' @param arg Name of the argument, used in messages.
 #' @param basis Candidate basis.
 #' @param D Number of parts.
-#' @return `comp_check_composition()`: the closed matrix.
-#'   `comp_check_basis()`: `TRUE`, invisibly.
+#' @return `check_composition()`: the closed matrix.
+#'   `check_basis()`: `TRUE`, invisibly.
 #' @family composition tools
 #' @export
 #' @examples
-#' comp_check_composition(rbind(c(a = 50, b = 30, c = 20)))
-#' comp_check_basis(comp_ilr_basis(3), 3)
-comp_check_composition <- function(Y, allow_zeros = FALSE, arg = "Y") {
+#' check_composition(rbind(c(a = 50, b = 30, c = 20)))
+#' check_basis(comp_ilr_basis(3), 3)
+check_composition <- function(Y, allow_zeros = FALSE, arg = "Y") {
   if (is.data.frame(Y)) {
     if (!all(vapply(Y, is.numeric, logical(1)))) {
       stop("All columns of `", arg, "` must be numeric.", call. = FALSE)
@@ -77,9 +77,9 @@ comp_check_composition <- function(Y, allow_zeros = FALSE, arg = "Y") {
   Y / sums
 }
 
-#' @rdname comp_check_composition
+#' @rdname check_composition
 #' @export
-comp_check_basis <- function(basis, D) {
+check_basis <- function(basis, D) {
   ok <- is.matrix(basis) && nrow(basis) == D && ncol(basis) == D - 1 &&
     isTRUE(all.equal(crossprod(basis), diag(D - 1), check.attributes = FALSE)) &&
     isTRUE(all.equal(unname(colSums(basis)), rep(0, D - 1)))
