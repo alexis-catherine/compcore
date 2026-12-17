@@ -15,7 +15,9 @@ compcore holds the pieces that compQG (animal models) and qtl2comp (QTL
 scans) share: transforms between proportions and isometric log-ratio (ilr)
 coordinates, zero replacement, and summaries of ilr-scale covariance
 matrices. Keeping them in one small package means both analyses represent a
-composition the same way.
+composition the same way. `vignette("compositional-primer")` explains why
+compositions are analysed on log-ratios and how to choose a zero
+replacement.
 
 ```{r}
 library(compcore)
@@ -49,7 +51,9 @@ Multiplicative replacement (Martin-Fernandez et al. 2003) sets each zero to
 are kept and rows without zeros are untouched. It works one row at a time,
 so subsetting the data before or after gives the same result. The
 alternative, `method = "squeeze"`, depends on the number of rows and should
-be applied once to the full data.
+be applied once to the full data. For counts, a `delta` near 0.65 divided
+by a typical row total places zeros just below one observed count; see
+section 7 of `vignette("compositional-primer")`.
 
 ```{r}
 Y <- comp_replace_zeros(Y, delta = 1e-3)
