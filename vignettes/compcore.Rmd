@@ -46,8 +46,10 @@ comp_ilr(Y)
 
 Multiplicative replacement (Martin-Fernandez et al. 2003) sets each zero to
 `delta` and shrinks the other parts of that row, so the ratios among them
-are kept and rows without zeros are untouched. Replace zeros once, on the
-full data, before any subsetting.
+are kept and rows without zeros are untouched. It works one row at a time,
+so subsetting the data before or after gives the same result. The
+alternative, `method = "squeeze"`, depends on the number of rows and should
+be applied once to the full data.
 
 ```{r}
 Y <- comp_replace_zeros(Y, delta = 1e-3)

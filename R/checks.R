@@ -1,10 +1,34 @@
-# Input checks. These are internal: users never call them directly, but
-# every exported function runs its inputs through them so that errors are
-# caught early, with a message that says how to fix the problem.
+# Input checks. Every exported function runs its inputs through them so
+# that errors are caught early, with a message that says how to fix the
+# problem. They are exported so that compQG and qtl2comp check inputs the
+# same way.
 
-# Returns Y as a numeric matrix with rows summing to 1. Rows that do not
-# already sum to 1 are rescaled, with a warning.
-check_composition <- function(Y, allow_zeros = FALSE, arg = "Y") {
+#' Check a composition or a basis
+#'
+#' `comp_check_composition()` returns `Y` as a numeric matrix with rows
+#' summing to 1, or stops with a message that says how to fix the problem.
+#' Rows summing to 100 are read as percentages, with a message; other rows
+#' that do not sum to 1 are rescaled, with a warning that gives the range
+#' of row sums. Unnamed parts are named `p1, p2, ...`.
+#' `comp_check_basis()` stops unless `basis` is a `D x (D-1)` matrix with
+#' orthonormal columns that sum to zero.
+#'
+#' These are experimental: their names and arguments may change.
+#'
+#' @param Y Matrix or data frame of parts.
+#' @param allow_zeros If `FALSE`, zeros are an error that names the parts
+#'   and gives a line to replace them.
+#' @param arg Name of the argument, used in messages.
+#' @param basis Candidate basis.
+#' @param D Number of parts.
+#' @return `comp_check_composition()`: the closed matrix.
+#'   `comp_check_basis()`: `TRUE`, invisibly.
+#' @family composition tools
+#' @export
+#' @examples
+#' comp_check_composition(rbind(c(a = 50, b = 30, c = 20)))
+#' comp_check_basis(comp_ilr_basis(3), 3)
+comp_check_composition <- function(Y, allow_zeros = FALSE, arg = "Y") {
   if (is.data.frame(Y)) {
     if (!all(vapply(Y, is.numeric, logical(1)))) {
       stop("All columns of `", arg, "` must be numeric.", call. = FALSE)
@@ -53,7 +77,9 @@ check_composition <- function(Y, allow_zeros = FALSE, arg = "Y") {
   Y / sums
 }
 
-check_basis <- function(basis, D) {
+#' @rdname comp_check_composition
+#' @export
+comp_check_basis <- function(basis, D) {
   ok <- is.matrix(basis) && nrow(basis) == D && ncol(basis) == D - 1 &&
     isTRUE(all.equal(crossprod(basis), diag(D - 1), check.attributes = FALSE)) &&
     isTRUE(all.equal(unname(colSums(basis)), rep(0, D - 1)))

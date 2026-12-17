@@ -43,7 +43,7 @@ comp_ilr_basis <- function(D, rotation = NULL, parts = NULL) {
   }
   rownames(Psi) <- parts
   colnames(Psi) <- paste0("z", seq_len(D - 1))
-  attr(Psi, "contrasts") <- contrast_labels(Psi)
+  attr(Psi, "contrasts") <- comp_contrast_labels(Psi)
   Psi
 }
 
@@ -109,7 +109,7 @@ comp_sbp_basis <- function(partition) {
   if (!ok) {
     stop("The splits in `partition` are not nested.", call. = FALSE)
   }
-  attr(basis, "contrasts") <- contrast_labels(basis)
+  attr(basis, "contrasts") <- comp_contrast_labels(basis)
   basis
 }
 
@@ -145,10 +145,10 @@ comp_ilr <- function(Y, basis = NULL) {
   # Unnamed parts get names p1, p2, ...; a named basis is then used by
   # position, as there are no part names to match it to.
   named <- !is.null(colnames(Y))
-  Y <- check_composition(Y)
+  Y <- comp_check_composition(Y)
   if (is.null(basis)) basis <- comp_ilr_basis(ncol(Y), parts = colnames(Y))
-  check_basis(basis, ncol(Y))
-  basis <- match_basis(basis, if (named) colnames(Y))
+  comp_check_basis(basis, ncol(Y))
+  basis <- comp_match_basis(basis, if (named) colnames(Y))
   Z <- comp_clr(Y) %*% basis
   colnames(Z) <- colnames(basis)
   attr(Z, "basis") <- basis
@@ -198,8 +198,9 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
 #' deconvolution, reflect estimation error rather than a missing count, so
 #' that rule of thumb does not carry over; check a grid of `delta` instead.
 #'
-#' Replace zeros once, on the full data set, before any subsetting by
-#' cross, sex or missing genotypes.
+#' Multiplicative replacement works one row at a time, so it gives the
+#' same result whether data are subset before or after. The squeeze does
+#' not: apply it once, to the full data set, before any subsetting.
 #'
 #' @param Y Matrix or data frame of parts (proportions, percentages or
 #'   counts). Each row is first rescaled to sum to 1, with a warning when
@@ -227,7 +228,7 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
 comp_replace_zeros <- function(Y, delta = 1e-3,
                           method = c("multiplicative", "squeeze")) {
   method <- match.arg(method)
-  Y <- check_composition(Y, allow_zeros = TRUE)
+  Y <- comp_check_composition(Y, allow_zeros = TRUE)
   is_zero <- Y == 0
   counts <- colSums(is_zero)
   if (any(is_zero)) {
@@ -332,14 +333,38 @@ comp_variation_matrix <- function(V, basis) {
   out
 }
 
-# ---- internal helpers
+#' Basis helpers
+#'
+#' `comp_pair_index()` lists all pairs of parts `i < j` as a two-column
+#' matrix, the order used for pairwise log-ratios. `comp_contrast_labels()`
+#' describes each basis column as `"a+b / c"` when it is a balance (equal
+#' weights within each side) and as `"zj"` otherwise.
+#' `comp_match_basis()` puts the rows of a named basis in the order of
+#' `parts`; names that do not match are an error, and a basis without row
+#' names, or with row names `1, ..., D` as from `compositions::ilrBase()`,
+#' is used by position.
+#'
+#' These are experimental: their names and arguments may change.
+#'
+#' @param D Number of parts.
+#' @param basis A `D x (D-1)` ilr basis.
+#' @param parts Part names, or `NULL`.
+#' @return `comp_pair_index()`: an integer matrix with two columns.
+#'   `comp_contrast_labels()`: a character vector, one label per column.
+#'   `comp_match_basis()`: the basis, reordered, with its `"contrasts"`
+#'   attribute kept.
+#' @family composition tools
+#' @export
+#' @examples
+#' comp_pair_index(3)
+#' B <- comp_ilr_basis(3, parts = c("a", "b", "c"))
+#' comp_contrast_labels(B)
+#' comp_match_basis(B, c("c", "a", "b"))
+comp_pair_index <- function(D) t(utils::combn(D, 2))
 
-# All pairs i < j, as a two-column matrix.
-pair_index <- function(D) t(utils::combn(D, 2))
-
-# Describe each basis column as "first group / second group" when it is a
-# balance (equal weights within each side); otherwise use its column name.
-contrast_labels <- function(basis) {
+#' @rdname comp_pair_index
+#' @export
+comp_contrast_labels <- function(basis) {
   parts <- rownames(basis)
   if (is.null(parts)) parts <- paste0("p", seq_len(nrow(basis)))
   vapply(seq_len(ncol(basis)), function(j) {
@@ -353,13 +378,11 @@ contrast_labels <- function(basis) {
   }, character(1))
 }
 
-# If the rows of the basis are named, match them to `parts` by name and put
-# them in the order of `parts`, keeping the contrast labels. Names that do
-# not match are an error, since using the rows in the order given would
-# attach each contrast to the wrong parts. A basis without row names, or
-# with row names 1, 2, ..., D (or parts without names), is used by
-# position.
-match_basis <- function(basis, parts) {
+# Names that do not match are an error, since using the rows in the order
+# given would attach each contrast to the wrong parts.
+#' @rdname comp_pair_index
+#' @export
+comp_match_basis <- function(basis, parts) {
   rows <- rownames(basis)
   if (is.null(rows) || is.null(parts) || identical(rows, parts)) {
     return(basis)
@@ -385,6 +408,6 @@ match_basis <- function(basis, parts) {
   }
   lab <- attr(basis, "contrasts")
   basis <- basis[parts, , drop = FALSE]
-  attr(basis, "contrasts") <- if (is.null(lab)) contrast_labels(basis) else lab
+  attr(basis, "contrasts") <- if (is.null(lab)) comp_contrast_labels(basis) else lab
   basis
 }

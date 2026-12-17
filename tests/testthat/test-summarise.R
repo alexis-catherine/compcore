@@ -114,3 +114,9 @@ test_that("coordinate h2 is diag(VA) / diag(VP), labelled by contrast", {
   expect_equal(names(s)[1:3], c("h2_coord[a+b / c+d]", "h2_coord[a / b]",
                                 "h2_coord[c / d]"))
 })
+
+test_that("comp_fixed_effect_cov() is the covariance of the means", {
+  M <- rbind(c(0, 1), c(1, 1), c(2, 1))
+  expect_equal(comp_fixed_effect_cov(M, 2), matrix(c(2 / 3, 0, 0, 0), 2))
+  expect_equal(comp_fixed_effect_cov(c(1, 2), 2), matrix(0, 2, 2))
+})

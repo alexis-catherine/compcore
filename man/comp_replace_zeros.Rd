@@ -51,8 +51,9 @@ Zeros in estimated proportions, such as those from cell-type
 deconvolution, reflect estimation error rather than a missing count, so
 that rule of thumb does not carry over; check a grid of \code{delta} instead.
 
-Replace zeros once, on the full data set, before any subsetting by
-cross, sex or missing genotypes.
+Multiplicative replacement works one row at a time, so it gives the
+same result whether data are subset before or after. The squeeze does
+not: apply it once, to the full data set, before any subsetting.
 }
 \examples{
 Y <- rbind(c(0.6, 0.4, 0), c(0.2, 0.3, 0.5))
@@ -73,10 +74,13 @@ Psychological Methods 11:54-71. \doi{10.1037/1082-989X.11.1.54}
 \code{vignette("compcore")}.
 
 Other composition tools: 
+\code{\link{comp_check_composition}()},
 \code{\link{comp_closure}()},
+\code{\link{comp_fixed_effect_cov}()},
 \code{\link{comp_ilr}()},
 \code{\link{comp_ilr_basis}()},
 \code{\link{comp_ilr_jacobian}()},
+\code{\link{comp_pair_index}()},
 \code{\link{comp_sbp_basis}()},
 \code{\link{comp_to_proportion}()},
 \code{\link{comp_variation_matrix}()}

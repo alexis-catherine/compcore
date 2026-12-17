@@ -46,9 +46,12 @@ Mathematical Geology 35:279-300. \doi{10.1023/A:1023818214614}
 \code{vignette("compcore")}.
 
 Other composition tools: 
+\code{\link{comp_check_composition}()},
 \code{\link{comp_closure}()},
+\code{\link{comp_fixed_effect_cov}()},
 \code{\link{comp_ilr_basis}()},
 \code{\link{comp_ilr_jacobian}()},
+\code{\link{comp_pair_index}()},
 \code{\link{comp_replace_zeros}()},
 \code{\link{comp_sbp_basis}()},
 \code{\link{comp_to_proportion}()},
