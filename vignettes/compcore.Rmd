@@ -91,9 +91,9 @@ proportion-scale summary do not.
 ```{r}
 VA <- diag(c(0.4, 0.2, 0.1))
 VP <- VA + diag(3)
-round(comp_variation_matrix(VA, B) / comp_variation_matrix(VP, B), 3)
-W <- comp_parse_logratios(c("CM/Immune", "Fib+Endo/Immune"), colnames(Y))
-round(comp_logratio_summaries(VA, VP, B, W), 3)
+round(variation_matrix(VA, B) / variation_matrix(VP, B), 3)
+W <- parse_logratios(c("CM/Immune", "Fib+Endo/Immune"), colnames(Y))
+round(logratio_summaries(VA, VP, B, W), 3)
 ```
 
 ## Back on the proportion scale

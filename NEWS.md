@@ -3,12 +3,13 @@
 * First version. Transforms, zero replacement, checks and proportion-scale
   back-transformation moved from compQG master 4494f15, with the
   `compositions::ilrBase()` row-name fix and the zero-delta documentation.
-* `comp_closure()`, `comp_clr()`, `comp_ilr_jacobian()`,
-  `comp_variation_matrix()`, `comp_parse_logratios()`,
-  `comp_logratio_summaries()`, `comp_coord_summaries()`,
-  `pair_index()`, `contrast_labels()`, `match_basis()`,
-  `check_composition()`, `check_basis()` and
-  `fixed_effect_cov()` are exported, as experimental. The last six keep the names compQG
-  already uses for its internal versions.
-* `comp_to_proportion()` gains `seed`; the exact method no longer uses or
-  changes the session's random numbers.
+* compQG's internal helpers are exported under the names compQG already
+  uses, as experimental: `closure()`, `clr()`, `ilr_jacobian()`,
+  `variation_matrix()`, `parse_logratios()`, `logratio_summaries()`,
+  `coord_summaries()`, `contrast_summaries()`, `pair_index()`,
+  `contrast_labels()`, `match_basis()`, `check_composition()`,
+  `check_basis()` and `fixed_effect_cov()`. Calls from compQG work
+  unchanged. Attaching compcore after compositions masks
+  `compositions::clr()`.
+* `comp_to_proportion()` gains `seed`. Without it, results are the same as
+  in compQG for the same `set.seed()`.

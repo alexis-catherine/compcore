@@ -149,7 +149,7 @@ comp_ilr <- function(Y, basis = NULL) {
   if (is.null(basis)) basis <- comp_ilr_basis(ncol(Y), parts = colnames(Y))
   check_basis(basis, ncol(Y))
   basis <- match_basis(basis, if (named) colnames(Y))
-  Z <- comp_clr(Y) %*% basis
+  Z <- clr(Y) %*% basis
   colnames(Z) <- colnames(basis)
   attr(Z, "basis") <- basis
   Z
@@ -163,7 +163,7 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
     stop("No basis supplied, and `Z` has no \"basis\" attribute.", call. = FALSE)
   }
   Z <- matrix(as.numeric(Z), ncol = ncol(basis))
-  Y <- comp_closure(exp(Z %*% t(basis)))
+  Y <- closure(exp(Z %*% t(basis)))
   colnames(Y) <- rownames(basis)
   Y
 }
@@ -264,7 +264,7 @@ comp_replace_zeros <- function(Y, delta = 1e-3,
 
 #' Closure and centred log-ratio
 #'
-#' `comp_closure()` rescales each row to sum to 1. `comp_clr()` gives the
+#' `closure()` rescales each row to sum to 1. `clr()` gives the
 #' centred log-ratio of each row, `log(y) - mean(log(y))`. Neither checks
 #' its input; use [comp_ilr()] for checked transforms.
 #'
@@ -276,14 +276,14 @@ comp_replace_zeros <- function(Y, delta = 1e-3,
 #' @family composition tools
 #' @export
 #' @examples
-#' Y <- comp_closure(rbind(c(5, 3, 2), c(1, 1, 8)))
+#' Y <- closure(rbind(c(5, 3, 2), c(1, 1, 8)))
 #' Y
-#' rowSums(comp_clr(Y))   # zero
-comp_closure <- function(X) X / rowSums(X)
+#' rowSums(clr(Y))   # zero
+closure <- function(X) X / rowSums(X)
 
-#' @rdname comp_closure
+#' @rdname closure
 #' @export
-comp_clr <- function(Y) {
+clr <- function(Y) {
   L <- log(Y)
   L - rowMeans(L)
 }
@@ -304,8 +304,8 @@ comp_clr <- function(Y) {
 #' @export
 #' @examples
 #' B <- comp_ilr_basis(3)
-#' comp_ilr_jacobian(c(0.5, 0.3, 0.2), B)
-comp_ilr_jacobian <- function(y, basis) (diag(y) - tcrossprod(y)) %*% basis
+#' ilr_jacobian(c(0.5, 0.3, 0.2), B)
+ilr_jacobian <- function(y, basis) (diag(y) - tcrossprod(y)) %*% basis
 
 #' Variation matrix
 #'
@@ -324,13 +324,11 @@ comp_ilr_jacobian <- function(y, basis) (diag(y) - tcrossprod(y)) %*% basis
 #' @export
 #' @examples
 #' B <- comp_ilr_basis(3, parts = c("a", "b", "c"))
-#' comp_variation_matrix(diag(2), B)
-comp_variation_matrix <- function(V, basis) {
+#' variation_matrix(diag(2), B)
+variation_matrix <- function(V, basis) {
   C <- basis %*% V %*% t(basis)
   d <- diag(C)
-  out <- outer(d, d, "+") - 2 * C
-  dimnames(out) <- list(rownames(basis), rownames(basis))
-  out
+  outer(d, d, "+") - 2 * C
 }
 
 #' Basis helpers

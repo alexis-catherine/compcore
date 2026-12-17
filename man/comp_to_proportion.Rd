@@ -30,13 +30,15 @@ ilr scale. Add any other random-effect variances to \code{VR}.}
 
 \item{fixed_variance}{\code{"exclude"} or \code{"include"}; see Details.}
 
-\item{seed}{Random seed for \code{"exact"}. With \code{NULL}, one is drawn and
-stored in the result. The session's random numbers are not changed.}
+\item{seed}{Random seed for \code{"exact"}. With a seed, the session's
+random numbers are left unchanged and the seed is stored in the result.
+With \code{NULL}, \code{"exact"} draws from the session's random number stream,
+so call \code{\link[=set.seed]{set.seed()}} first for a result you can reproduce.}
 }
 \value{
 A list with \code{VA} and \code{VP} (proportion-scale covariance
 matrices), \code{h2}, \code{rG}, \code{mean} (mean composition), \code{J} (the mean
-Jacobian) and, for \code{"exact"}, \code{seed}.
+Jacobian) and, when given, \code{seed}.
 }
 \description{
 Maps ilr-scale covariance matrices to heritabilities and genetic
@@ -45,7 +47,7 @@ correlations of the proportions themselves.
 \details{
 \itemize{
 \item \code{"exact"}: \verb{V_A,y = E[J] V_A,z E[J]'}, where \code{J} is the Jacobian of the
-inverse ilr transform (\code{\link[=comp_ilr_jacobian]{comp_ilr_jacobian()}}) and the expectation is
+inverse ilr transform (\code{\link[=ilr_jacobian]{ilr_jacobian()}}) and the expectation is
 over the phenotypic distribution, by Monte Carlo. \verb{V_P,y} is the
 variance of the proportions around their expected value given the fixed
 effects.
@@ -66,7 +68,7 @@ denominator. The two agree when there are no covariates.
 
 Proportion-scale covariance matrices have rows summing to zero, so
 negative genetic correlations between proportions are partly forced by
-closure. Log-ratio summaries (\code{\link[=comp_logratio_summaries]{comp_logratio_summaries()}}) do not have
+closure. Log-ratio summaries (\code{\link[=logratio_summaries]{logratio_summaries()}}) do not have
 this problem.
 }
 \examples{
@@ -80,14 +82,14 @@ comp_to_proportion(mu, VA, VR, B, "delta")$h2
 \seealso{
 Other composition tools: 
 \code{\link{check_composition}()},
-\code{\link{comp_closure}()},
+\code{\link{closure}()},
 \code{\link{comp_ilr}()},
 \code{\link{comp_ilr_basis}()},
-\code{\link{comp_ilr_jacobian}()},
 \code{\link{comp_replace_zeros}()},
 \code{\link{comp_sbp_basis}()},
-\code{\link{comp_variation_matrix}()},
 \code{\link{fixed_effect_cov}()},
-\code{\link{pair_index}()}
+\code{\link{ilr_jacobian}()},
+\code{\link{pair_index}()},
+\code{\link{variation_matrix}()}
 }
 \concept{composition tools}

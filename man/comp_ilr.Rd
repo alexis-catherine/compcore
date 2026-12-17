@@ -47,14 +47,14 @@ Mathematical Geology 35:279-300. \doi{10.1023/A:1023818214614}
 
 Other composition tools: 
 \code{\link{check_composition}()},
-\code{\link{comp_closure}()},
+\code{\link{closure}()},
 \code{\link{comp_ilr_basis}()},
-\code{\link{comp_ilr_jacobian}()},
 \code{\link{comp_replace_zeros}()},
 \code{\link{comp_sbp_basis}()},
 \code{\link{comp_to_proportion}()},
-\code{\link{comp_variation_matrix}()},
 \code{\link{fixed_effect_cov}()},
-\code{\link{pair_index}()}
+\code{\link{ilr_jacobian}()},
+\code{\link{pair_index}()},
+\code{\link{variation_matrix}()}
 }
 \concept{composition tools}

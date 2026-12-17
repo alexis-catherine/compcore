@@ -39,15 +39,26 @@ test_that("the exact map equals the best linear predictor of y from a", {
   expect_equal(unname(VAy), unname(VAy_mc), tolerance = 0.05)
 })
 
-test_that("exact results are reproducible and leave the session's RNG alone", {
+test_that("a seed makes exact results reproducible and leaves the RNG alone", {
   tp <- test_params()
   set.seed(99)
   before <- .Random.seed
-  a <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, n_mc = 500)
+  a <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, n_mc = 500,
+                          seed = 3)
   expect_identical(.Random.seed, before)
   b <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, n_mc = 500,
-                          seed = a$seed)
+                          seed = 3)
   expect_identical(a, b)
+  expect_equal(a$seed, 3)
+})
+
+test_that("without a seed, exact results follow set.seed() as in compQG", {
+  tp <- test_params()
+  set.seed(1); a <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, n_mc = 500)
+  set.seed(1); b <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, n_mc = 500)
+  expect_identical(a, b)
+  expect_null(a$seed)
+  expect_named(a, c("VA", "VP", "h2", "rG", "mean", "J"))
 })
 
 test_that("a matrix of identical means gives the same answer as a vector", {
@@ -76,31 +87,31 @@ test_that("fixed_variance = 'include' adds the variance between means", {
 test_that("named log-ratios: h2 and rG are basis-free and match the clr", {
   tp <- test_params()
   parts <- rownames(tp$basis)
-  W <- comp_parse_logratios(c("a/d", "b / d", "a+b/c"), parts)
+  W <- parse_logratios(c("a/d", "b / d", "a+b/c"), parts)
   expect_equal(colnames(W), c("a/d", "b/d", "a+b/c"))
   expect_equal(unname(W[, 3]), c(0.5, 0.5, -1, 0))
   VP <- tp$VA + tp$VR
-  a <- comp_logratio_summaries(tp$VA, VP, tp$basis, W)
+  a <- logratio_summaries(tp$VA, VP, tp$basis, W)
   C_A <- tp$basis %*% tp$VA %*% t(tp$basis)
   G <- t(W) %*% C_A %*% W
   expect_equal(unname(a["rG_logratio[a/d ~ b/d]"]),
                G[1, 2] / sqrt(G[1, 1] * G[2, 2]))
   # pairwise log-ratio h2 is the ratio of variation matrices
   expect_equal(unname(a["h2_logratio[a/d]"]),
-               comp_variation_matrix(tp$VA, tp$basis)["a", "d"] /
-                 comp_variation_matrix(VP, tp$basis)["a", "d"])
+               variation_matrix(tp$VA, tp$basis)["a", "d"] /
+                 variation_matrix(VP, tp$basis)["a", "d"])
   Q <- qr.Q(qr(matrix(c(2, 1, 0, 1, 3, 1, 0, 1, 4), 3)))
-  b <- comp_logratio_summaries(t(Q) %*% tp$VA %*% Q, t(Q) %*% VP %*% Q,
+  b <- logratio_summaries(t(Q) %*% tp$VA %*% Q, t(Q) %*% VP %*% Q,
                                tp$basis %*% Q, W)
   expect_equal(a, b)
   expect_false("h2_logratio[a/d]" %in%
-                 names(comp_logratio_summaries(tp$VA, VP, tp$basis, W,
+                 names(logratio_summaries(tp$VA, VP, tp$basis, W,
                                                skip_h2 = "h2_logratio[a/d]")))
 
-  expect_error(comp_parse_logratios("a-b", parts), "numerator/denominator")
-  expect_error(comp_parse_logratios("a/z", parts), "Unknown part")
-  expect_error(comp_parse_logratios("a+b/b", parts), "only once")
-  expect_error(comp_parse_logratios(c("a/b", "a / b"), parts), "duplicates")
+  expect_error(parse_logratios("a-b", parts), "numerator/denominator")
+  expect_error(parse_logratios("a/z", parts), "Unknown part")
+  expect_error(parse_logratios("a+b/b", parts), "only once")
+  expect_error(parse_logratios(c("a/b", "a / b"), parts), "duplicates")
 })
 
 test_that("coordinate h2 is diag(VA) / diag(VP), labelled by contrast", {
@@ -109,7 +120,7 @@ test_that("coordinate h2 is diag(VA) / diag(VP), labelled by contrast", {
   B <- comp_sbp_basis(partition)
   VA <- diag(c(0.3, 0.2, 0.1))
   VP <- VA + diag(3)
-  s <- comp_coord_summaries(VA, VP, B)
+  s <- coord_summaries(VA, VP, B)
   expect_equal(unname(s[1:3]), diag(VA) / diag(VP))
   expect_equal(names(s)[1:3], c("h2_coord[a+b / c+d]", "h2_coord[a / b]",
                                 "h2_coord[c / d]"))

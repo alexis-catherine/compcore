@@ -7,7 +7,7 @@
 #' correlations of the proportions themselves.
 #'
 #' * `"exact"`: `V_A,y = E[J] V_A,z E[J]'`, where `J` is the Jacobian of the
-#'   inverse ilr transform ([comp_ilr_jacobian()]) and the expectation is
+#'   inverse ilr transform ([ilr_jacobian()]) and the expectation is
 #'   over the phenotypic distribution, by Monte Carlo. `V_P,y` is the
 #'   variance of the proportions around their expected value given the fixed
 #'   effects.
@@ -27,7 +27,7 @@
 #'
 #' Proportion-scale covariance matrices have rows summing to zero, so
 #' negative genetic correlations between proportions are partly forced by
-#' closure. Log-ratio summaries ([comp_logratio_summaries()]) do not have
+#' closure. Log-ratio summaries ([logratio_summaries()]) do not have
 #' this problem.
 #'
 #' @param mu Mean on the ilr scale: a vector of length `D-1`, or a matrix
@@ -38,11 +38,13 @@
 #' @param method `"exact"` or `"delta"`.
 #' @param n_mc Monte Carlo sample size for `"exact"`.
 #' @param fixed_variance `"exclude"` or `"include"`; see Details.
-#' @param seed Random seed for `"exact"`. With `NULL`, one is drawn and
-#'   stored in the result. The session's random numbers are not changed.
+#' @param seed Random seed for `"exact"`. With a seed, the session's
+#'   random numbers are left unchanged and the seed is stored in the result.
+#'   With `NULL`, `"exact"` draws from the session's random number stream,
+#'   so call [set.seed()] first for a result you can reproduce.
 #' @return A list with `VA` and `VP` (proportion-scale covariance
 #'   matrices), `h2`, `rG`, `mean` (mean composition), `J` (the mean
-#'   Jacobian) and, for `"exact"`, `seed`.
+#'   Jacobian) and, when given, `seed`.
 #' @family composition tools
 #' @export
 #' @examples
@@ -63,16 +65,13 @@ comp_to_proportion <- function(mu, VA, VR, basis,
   if (method == "delta") {
     centre <- if (is.matrix(mu)) colMeans(mu) else mu
     Ey <- drop(comp_ilr_inv(centre, basis))
-    J <- comp_ilr_jacobian(Ey, basis)
+    J <- ilr_jacobian(Ey, basis)
     EJ <- J
     VAy <- J %*% VA %*% t(J)
     VF <- if (fixed_variance == "include") fixed_effect_cov(mu, k) else 0
     VPy <- J %*% (VP + VF) %*% t(J)
   } else {
-    if (is.null(seed)) {
-      seed <- withr::with_preserve_seed(sample.int(.Machine$integer.max, 1))
-    }
-    withr::local_seed(seed)
+    if (!is.null(seed)) withr::local_seed(seed)
     # Expected ilr value of each simulated individual: the single mean, or
     # rows drawn at random from the matrix of fixed-effect predictions.
     M <- if (is.matrix(mu)) {
@@ -100,7 +99,7 @@ comp_to_proportion <- function(mu, VA, VR, basis,
   dimnames(VAy) <- dimnames(VPy) <- list(parts, parts)
   out <- list(VA = VAy, VP = VPy, h2 = diag(VAy) / diag(VPy),
               rG = stats::cov2cor(VAy), mean = Ey, J = EJ)
-  if (method == "exact") out$seed <- seed
+  if (!is.null(seed)) out$seed <- seed
   out
 }
 
@@ -124,9 +123,9 @@ comp_to_proportion <- function(mu, VA, VR, basis,
 #' @family log-ratio summaries
 #' @export
 #' @examples
-#' comp_parse_logratios(c("fat/water", "fat+prot / lcts"),
+#' parse_logratios(c("fat/water", "fat+prot / lcts"),
 #'                      c("fat", "prot", "lcts", "water"))
-comp_parse_logratios <- function(logratios, parts) {
+parse_logratios <- function(logratios, parts) {
   if (!is.character(logratios) || length(logratios) == 0 || anyNA(logratios)) {
     stop("`logratios` must be a character vector such as ",
          'c("fat/water", "prot/water").', call. = FALSE)
@@ -145,9 +144,9 @@ comp_parse_logratios <- function(logratios, parts) {
 
 #' Heritability and genetic correlation of log-ratios
 #'
-#' `comp_logratio_summaries()` gives the heritability of each log-ratio in
-#' `weights` (from [comp_parse_logratios()]) and the genetic correlation of
-#' each pair. These do not depend on the basis. `comp_coord_summaries()`
+#' `logratio_summaries()` gives the heritability of each log-ratio in
+#' `weights` (from [parse_logratios()]) and the genetic correlation of
+#' each pair. These do not depend on the basis. `coord_summaries()`
 #' does the same for the ilr coordinates themselves, labelled by the
 #' contrast each represents; those depend on the basis, so use a basis from
 #' [comp_sbp_basis()] chosen for its meaning.
@@ -160,7 +159,7 @@ comp_parse_logratios <- function(logratios, parts) {
 #' @param VA,VP Additive genetic and phenotypic covariance matrices on the
 #'   ilr scale.
 #' @param basis The basis they are expressed in.
-#' @param weights Clr weights from [comp_parse_logratios()], one column per
+#' @param weights Clr weights from [parse_logratios()], one column per
 #'   log-ratio.
 #' @param skip_h2 Names of heritability rows to leave out, for example ones
 #'   already reported elsewhere.
@@ -171,16 +170,16 @@ comp_parse_logratios <- function(logratios, parts) {
 #' B <- comp_ilr_basis(3, parts = c("a", "b", "c"))
 #' VA <- matrix(c(0.4, 0.1, 0.1, 0.3), 2)
 #' VP <- VA + diag(0.5, 2)
-#' W <- comp_parse_logratios(c("a/b", "a+b/c"), rownames(B))
-#' comp_logratio_summaries(VA, VP, B, W)
-comp_logratio_summaries <- function(VA, VP, basis, weights, skip_h2 = NULL) {
+#' W <- parse_logratios(c("a/b", "a+b/c"), rownames(B))
+#' logratio_summaries(VA, VP, B, W)
+logratio_summaries <- function(VA, VP, basis, weights, skip_h2 = NULL) {
   W <- crossprod(basis, weights)
   contrast_summaries(VA, VP, W, colnames(weights), "logratio", skip_h2)
 }
 
-#' @rdname comp_logratio_summaries
+#' @rdname logratio_summaries
 #' @export
-comp_coord_summaries <- function(VA, VP, basis) {
+coord_summaries <- function(VA, VP, basis) {
   lab <- attr(basis, "contrasts")
   if (is.null(lab)) lab <- contrast_labels(basis)
   contrast_summaries(VA, VP, diag(ncol(basis)), lab, "coord")
@@ -209,11 +208,11 @@ fixed_effect_cov <- function(mu, k) {
   crossprod(M) / nrow(mu)
 }
 
-# ---- internal helpers
-
-# h2 and pairwise rG of the log-contrasts in the columns of `W`, which holds
-# their weights on the ilr coordinates. Rows of h2 whose names are in
-# `skip_h2` are left out.
+#' @rdname logratio_summaries
+#' @param W Weights of log-contrasts on the ilr coordinates, one column each.
+#' @param labels Labels for the columns of `W`.
+#' @param what Word used in the row names, such as `"logratio"`.
+#' @export
 contrast_summaries <- function(VA, VP, W, labels, what, skip_h2 = NULL) {
   GA <- crossprod(W, VA %*% W)
   GP <- crossprod(W, VP %*% W)
@@ -228,6 +227,8 @@ contrast_summaries <- function(VA, VP, W, labels, what, skip_h2 = NULL) {
                       labels[pr[, 2]], "]")
   c(h2, rG)
 }
+
+# ---- internal helpers
 
 # Clr weights of one log-ratio label such as "fat+prot/lcts".
 logratio_weights <- function(x, parts) {

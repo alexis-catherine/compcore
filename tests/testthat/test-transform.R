@@ -164,17 +164,17 @@ test_that("basis row names that do not match the parts are an error", {
                fixed = TRUE)
 })
 
-test_that("comp_clr() rows sum to zero and comp_closure() rows to one", {
-  Y <- comp_closure(rbind(c(5, 3, 2), c(1, 1, 8)))
+test_that("clr() rows sum to zero and closure() rows to one", {
+  Y <- closure(rbind(c(5, 3, 2), c(1, 1, 8)))
   expect_equal(rowSums(Y), c(1, 1))
-  expect_equal(rowSums(comp_clr(Y)), c(0, 0))
+  expect_equal(rowSums(clr(Y)), c(0, 0))
   # clr is ilr times the basis transposed, for any basis
   B <- comp_ilr_basis(3)
-  expect_equal(comp_clr(Y), unclass(comp_ilr(Y, B)) %*% t(B),
+  expect_equal(clr(Y), unclass(comp_ilr(Y, B)) %*% t(B),
                ignore_attr = TRUE)
 })
 
-test_that("comp_ilr_jacobian() matches a numerical derivative of comp_ilr_inv()", {
+test_that("ilr_jacobian() matches a numerical derivative of comp_ilr_inv()", {
   B <- comp_ilr_basis(4)
   y <- c(0.4, 0.3, 0.2, 0.1)
   z <- drop(comp_ilr(rbind(y), B))
@@ -184,16 +184,16 @@ test_that("comp_ilr_jacobian() matches a numerical derivative of comp_ilr_inv()"
     dz <- replace(numeric(3), j, h)
     num[, j] <- (comp_ilr_inv(z + dz, B) - comp_ilr_inv(z - dz, B)) / (2 * h)
   }
-  expect_equal(comp_ilr_jacobian(y, B), num, ignore_attr = TRUE,
+  expect_equal(ilr_jacobian(y, B), num, ignore_attr = TRUE,
                tolerance = 1e-7)
 })
 
-test_that("comp_variation_matrix() gives log-ratio variances and is basis-free", {
+test_that("variation_matrix() gives log-ratio variances and is basis-free", {
   set.seed(2)
   B <- comp_ilr_basis(4, parts = c("a", "b", "c", "d"))
   A <- matrix(rnorm(9), 3)
   V <- crossprod(A) + diag(3)
-  Tm <- comp_variation_matrix(V, B)
+  Tm <- variation_matrix(V, B)
   expect_equal(dimnames(Tm), list(c("a", "b", "c", "d"), c("a", "b", "c", "d")))
   expect_equal(unname(diag(Tm)), rep(0, 4))
   # Var(log(a/b)) by simulation of z
@@ -201,7 +201,7 @@ test_that("comp_variation_matrix() gives log-ratio variances and is basis-free",
   L <- Z %*% t(B)                       # clr
   expect_equal(Tm["a", "b"], var(L[, 1] - L[, 2]), tolerance = 0.02)
   Q <- qr.Q(qr(matrix(c(2, 1, 0, 1, 3, 1, 0, 1, 4), 3)))
-  expect_equal(comp_variation_matrix(t(Q) %*% V %*% Q, B %*% Q), Tm,
+  expect_equal(variation_matrix(t(Q) %*% V %*% Q, B %*% Q), Tm,
                ignore_attr = TRUE)
 })
 
