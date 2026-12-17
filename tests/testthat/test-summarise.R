@@ -1,0 +1,116 @@
+test_that("proportion-scale h2 and rG do not depend on the basis", {
+  tp <- test_params()
+  Q <- qr.Q(qr(matrix(c(2, 1, 0, 1, 3, 1, 0, 1, 4), 3)))
+  basis2 <- tp$basis %*% Q
+  for (method in c("delta", "exact")) {
+    # The two exact runs use different random draws, so they agree only to
+    # Monte Carlo error.
+    a <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, method,
+                            n_mc = 1e5, seed = 4)
+    b <- comp_to_proportion(drop(t(Q) %*% tp$mu), t(Q) %*% tp$VA %*% Q,
+                            t(Q) %*% tp$VR %*% Q, basis2, method,
+                            n_mc = 1e5, seed = 5)
+    tol <- if (method == "exact") 0.05 else 1e-8
+    expect_equal(a$h2, b$h2, tolerance = tol)
+    expect_equal(a$rG, b$rG, tolerance = tol)
+  }
+})
+
+test_that("delta and exact methods agree when variances are small", {
+  tp <- test_params(c(a = 0.4, b = 0.3, c = 0.3), var_amount = 0.01)
+  d <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, "delta")
+  e <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, "exact",
+                          n_mc = 2e4, seed = 3)
+  expect_equal(d$h2, e$h2, tolerance = 0.05)
+})
+
+test_that("the exact map equals the best linear predictor of y from a", {
+  # Stein's lemma: Cov(y, a) VA^-1 Cov(a, y) = E[J] VA E[J]'
+  tp <- test_params(c(a = 0.6, b = 0.3, c = 0.1), var_amount = 1)
+  set.seed(7)
+  n <- 2e5
+  A <- MASS::mvrnorm(n, rep(0, 2), tp$VA)
+  E <- MASS::mvrnorm(n, rep(0, 2), tp$VR)
+  Y <- comp_ilr_inv(sweep(A + E, 2, tp$mu, "+"), tp$basis)
+  C <- stats::cov(Y, A)
+  VAy_mc <- C %*% solve(tp$VA, t(C))
+  VAy <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, n_mc = 2e5,
+                            seed = 8)$VA
+  expect_equal(unname(VAy), unname(VAy_mc), tolerance = 0.05)
+})
+
+test_that("exact results are reproducible and leave the session's RNG alone", {
+  tp <- test_params()
+  set.seed(99)
+  before <- .Random.seed
+  a <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, n_mc = 500)
+  expect_identical(.Random.seed, before)
+  b <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, n_mc = 500,
+                          seed = a$seed)
+  expect_identical(a, b)
+})
+
+test_that("a matrix of identical means gives the same answer as a vector", {
+  tp <- test_params(c(a = 0.5, b = 0.3, c = 0.2))
+  M <- matrix(tp$mu, 50, 2, byrow = TRUE)
+  expect_equal(comp_to_proportion(M, tp$VA, tp$VR, tp$basis, "delta")$h2,
+               comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, "delta")$h2)
+  a <- comp_to_proportion(tp$mu, tp$VA, tp$VR, tp$basis, n_mc = 1e4, seed = 1)
+  b <- comp_to_proportion(M, tp$VA, tp$VR, tp$basis, n_mc = 1e4, seed = 1)
+  expect_equal(a$h2, b$h2, tolerance = 0.1)
+})
+
+test_that("fixed_variance = 'include' adds the variance between means", {
+  tp <- test_params(c(a = 0.5, b = 0.3, c = 0.2))
+  M <- rbind(tp$mu - c(1, 1.5), tp$mu + c(1, 1.5))
+  ex <- comp_to_proportion(M, tp$VA, tp$VR, tp$basis, "delta")
+  inc <- comp_to_proportion(M, tp$VA, tp$VR, tp$basis, "delta",
+                            fixed_variance = "include")
+  expect_true(all(inc$h2 < ex$h2))
+  ex <- comp_to_proportion(M, tp$VA, tp$VR, tp$basis, n_mc = 2e4, seed = 2)
+  inc <- comp_to_proportion(M, tp$VA, tp$VR, tp$basis, n_mc = 2e4, seed = 2,
+                            fixed_variance = "include")
+  expect_true(all(inc$h2 < ex$h2))
+})
+
+test_that("named log-ratios: h2 and rG are basis-free and match the clr", {
+  tp <- test_params()
+  parts <- rownames(tp$basis)
+  W <- comp_parse_logratios(c("a/d", "b / d", "a+b/c"), parts)
+  expect_equal(colnames(W), c("a/d", "b/d", "a+b/c"))
+  expect_equal(unname(W[, 3]), c(0.5, 0.5, -1, 0))
+  VP <- tp$VA + tp$VR
+  a <- comp_logratio_summaries(tp$VA, VP, tp$basis, W)
+  C_A <- tp$basis %*% tp$VA %*% t(tp$basis)
+  G <- t(W) %*% C_A %*% W
+  expect_equal(unname(a["rG_logratio[a/d ~ b/d]"]),
+               G[1, 2] / sqrt(G[1, 1] * G[2, 2]))
+  # pairwise log-ratio h2 is the ratio of variation matrices
+  expect_equal(unname(a["h2_logratio[a/d]"]),
+               comp_variation_matrix(tp$VA, tp$basis)["a", "d"] /
+                 comp_variation_matrix(VP, tp$basis)["a", "d"])
+  Q <- qr.Q(qr(matrix(c(2, 1, 0, 1, 3, 1, 0, 1, 4), 3)))
+  b <- comp_logratio_summaries(t(Q) %*% tp$VA %*% Q, t(Q) %*% VP %*% Q,
+                               tp$basis %*% Q, W)
+  expect_equal(a, b)
+  expect_false("h2_logratio[a/d]" %in%
+                 names(comp_logratio_summaries(tp$VA, VP, tp$basis, W,
+                                               skip_h2 = "h2_logratio[a/d]")))
+
+  expect_error(comp_parse_logratios("a-b", parts), "numerator/denominator")
+  expect_error(comp_parse_logratios("a/z", parts), "Unknown part")
+  expect_error(comp_parse_logratios("a+b/b", parts), "only once")
+  expect_error(comp_parse_logratios(c("a/b", "a / b"), parts), "duplicates")
+})
+
+test_that("coordinate h2 is diag(VA) / diag(VP), labelled by contrast", {
+  partition <- cbind(c(1, 1, -1, -1), c(1, -1, 0, 0), c(0, 0, 1, -1))
+  rownames(partition) <- c("a", "b", "c", "d")
+  B <- comp_sbp_basis(partition)
+  VA <- diag(c(0.3, 0.2, 0.1))
+  VP <- VA + diag(3)
+  s <- comp_coord_summaries(VA, VP, B)
+  expect_equal(unname(s[1:3]), diag(VA) / diag(VP))
+  expect_equal(names(s)[1:3], c("h2_coord[a+b / c+d]", "h2_coord[a / b]",
+                                "h2_coord[c / d]"))
+})

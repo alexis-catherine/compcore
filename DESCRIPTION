@@ -1,0 +1,35 @@
+Package: compcore
+Title: Log-Ratio Transforms and Summaries for Compositional Traits
+Version: 0.0.0.9000
+Authors@R:
+    person("Alexis", "Garretson", email = "alexis.garretson@genetics.utah.edu",
+           role = c("aut", "cre"))
+Description: Light, dependency-free building blocks for analysing
+    compositional traits (parts of a whole, such as proportions,
+    percentages or counts, closed to sum to one within each individual).
+    Provides isometric log-ratio transforms with pivot and balance bases
+    (Egozcue et al. 2003 <doi:10.1023/A:1023818214614>), zero replacement
+    (Martin-Fernandez et al. 2003 <doi:10.1023/A:1023866030544>), the
+    variation matrix, named log-ratios and the map of ilr-scale covariance
+    matrices back to the proportion scale. Shared by the 'compQG' and
+    'qtl2comp' packages.
+License: GPL-3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    MASS,
+    stats,
+    utils,
+    withr
+Suggests:
+    compositions,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+URL: https://alexisgarretson.com/compcore/, https://github.com/alexis-catherine/compcore
+BugReports: https://github.com/alexis-catherine/compcore/issues
+RoxygenNote: 7.3.1
