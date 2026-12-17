@@ -1,0 +1,48 @@
+url: https://alexisgarretson.com/compcore/
+
+template:
+  bootstrap: 5
+  bslib:
+    primary: "#0072B2"
+  math-rendering: katex
+
+home:
+  title: "compcore: log-ratio transforms and summaries for compositional traits"
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+reference:
+  - title: Transforms
+    desc: Between proportions, centred log-ratios and ilr coordinates.
+    contents:
+      - comp_ilr
+      - comp_ilr_basis
+      - comp_sbp_basis
+      - closure
+      - ilr_jacobian
+  - title: Zeros and checks
+    contents:
+      - comp_replace_zeros
+      - check_composition
+  - title: Summaries of covariance matrices
+    desc: >
+      Heritabilities and genetic correlations of log-ratios, coordinates and
+      proportions from ilr-scale covariance matrices.
+    contents:
+      - variation_matrix
+      - parse_logratios
+      - logratio_summaries
+      - comp_to_proportion
+      - fixed_effect_cov
+  - title: Helpers
+    contents:
+      - pair_index
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - compositional-primer
