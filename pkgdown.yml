@@ -1,0 +1,10 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  compcore: compcore.html
+  compositional-primer: compositional-primer.html
+last_built: 2026-12-17T16:39Z
+urls:
+  reference: https://alexisgarretson.com/compcore/reference
+  article: https://alexisgarretson.com/compcore/articles
