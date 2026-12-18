@@ -50,7 +50,7 @@
 <li>
 <code><a href="../reference/parse_logratios.html">parse_logratios()</a></code> stops on duplicated part names.</li>
 <li>
-<code><a href="../reference/comp_to_proportion.html">comp_to_proportion()</a></code> checks the sizes of <code>mu</code>, <code>VA</code> and <code>VR</code>. Heritabilities with zero phenotypic variance are NA with a warning, rather than Inf or NaN, here and in <code><a href="../reference/logratio_summaries.html">logratio_summaries()</a></code> and <code><a href="../reference/logratio_summaries.html">coord_summaries()</a></code>; genetic correlations with a zero variance are NA.</li>
+<code><a href="../reference/comp_to_proportion.html">comp_to_proportion()</a></code> checks the sizes of <code>mu</code>, <code>VA</code> and <code>VR</code>, and stops unless <code>VA</code> and <code>VR</code> are finite, symmetric and positive semi-definite. Before, a matrix that was not positive semi-definite gave heritabilities outside [0, 1] and correlations beyond 1 in size. Heritabilities with zero phenotypic variance are NA with a warning, rather than Inf or NaN, here and in <code><a href="../reference/logratio_summaries.html">logratio_summaries()</a></code> and <code><a href="../reference/logratio_summaries.html">coord_summaries()</a></code>; genetic correlations with a zero variance are NA.</li>
 </ul></li>
 </ul></div>
     <div class="section level2">

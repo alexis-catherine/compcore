@@ -26,9 +26,12 @@
   - [`parse_logratios()`](https://alexisgarretson.com/compcore/reference/parse_logratios.md)
     stops on duplicated part names.
   - [`comp_to_proportion()`](https://alexisgarretson.com/compcore/reference/comp_to_proportion.md)
-    checks the sizes of `mu`, `VA` and `VR`. Heritabilities with zero
-    phenotypic variance are NA with a warning, rather than Inf or NaN,
-    here and in
+    checks the sizes of `mu`, `VA` and `VR`, and stops unless `VA` and
+    `VR` are finite, symmetric and positive semi-definite. Before, a
+    matrix that was not positive semi-definite gave heritabilities
+    outside \[0, 1\] and correlations beyond 1 in size. Heritabilities
+    with zero phenotypic variance are NA with a warning, rather than Inf
+    or NaN, here and in
     [`logratio_summaries()`](https://alexisgarretson.com/compcore/reference/logratio_summaries.md)
     and
     [`coord_summaries()`](https://alexisgarretson.com/compcore/reference/logratio_summaries.md);
