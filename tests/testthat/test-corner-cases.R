@@ -132,3 +132,21 @@ test_that("summaries give NA, not NaN, for zero variances", {
   expect_equal(unname(out[1:2]), c(0.5, 0))
   expect_true(is.na(out[3]))
 })
+
+test_that("comp_to_proportion() needs proper covariance matrices", {
+  B <- comp_ilr_basis(3)
+  bad <- matrix(c(1, 2, 2, 1), 2)   # eigenvalues 3 and -1
+  expect_error(comp_to_proportion(c(0, 0), bad, diag(2), B, seed = 1),
+               "`VA` is not positive semi-definite")
+  expect_error(comp_to_proportion(c(0, 0), diag(2), bad, B, "delta"),
+               "`VR` is not positive semi-definite")
+  expect_error(comp_to_proportion(c(0, 0), matrix(c(1, 0.5, 0, 1), 2),
+                                  diag(2), B, "delta"), "not symmetric")
+  expect_error(comp_to_proportion(c(0, 0), diag(c(1, NA)), diag(2), B,
+                                  "delta"), "missing or infinite")
+  # Singular but positive semi-definite matrices, such as VA = 0, are fine.
+  out <- comp_to_proportion(c(0, 0), matrix(0, 2, 2), diag(2), B, "delta")
+  expect_equal(unname(out$h2), rep(0, 3))
+  rank1 <- tcrossprod(c(1, 1))
+  expect_silent(comp_to_proportion(c(0, 0), rank1, diag(2), B, "delta"))
+})

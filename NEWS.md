@@ -15,7 +15,10 @@
   * `comp_ilr_inv()` checks the length of `Z` and no longer overflows for
     large coordinates. `comp_ilr_basis()` requires a whole number `D`.
   * `parse_logratios()` stops on duplicated part names.
-  * `comp_to_proportion()` checks the sizes of `mu`, `VA` and `VR`.
+  * `comp_to_proportion()` checks the sizes of `mu`, `VA` and `VR`, and
+    stops unless `VA` and `VR` are finite, symmetric and positive
+    semi-definite. Before, a matrix that was not positive semi-definite
+    gave heritabilities outside [0, 1] and correlations beyond 1 in size.
     Heritabilities with zero phenotypic variance are NA with a warning,
     rather than Inf or NaN, here and in `logratio_summaries()` and
     `coord_summaries()`; genetic correlations with a zero variance are NA.

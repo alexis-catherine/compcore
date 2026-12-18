@@ -303,6 +303,26 @@ check_sizes <- function(mu, VA, VR, k) {
       stop("`", nm, "` must be a ", k, " x ", k, " matrix, one row and ",
            "column per ilr coordinate of `basis`.", call. = FALSE)
     }
+    check_covariance(V, nm)
+  }
+  invisible(TRUE)
+}
+
+# A covariance matrix must be finite, symmetric and positive semi-definite.
+# Otherwise heritabilities can fall outside [0, 1] and correlations beyond
+# +-1. Eigenvalues down to -1e-8 times the largest count as rounding.
+check_covariance <- function(V, nm) {
+  if (any(!is.finite(V))) {
+    stop("`", nm, "` contains missing or infinite values.", call. = FALSE)
+  }
+  if (!isSymmetric(unname(V), tol = 1e-8)) {
+    stop("`", nm, "` is not symmetric.", call. = FALSE)
+  }
+  ev <- eigen(V, symmetric = TRUE, only.values = TRUE)$values
+  if (min(ev) < -1e-8 * max(abs(ev))) {
+    stop("`", nm, "` is not positive semi-definite (smallest eigenvalue ",
+         signif(min(ev), 3), "), so it is not a covariance matrix.",
+         call. = FALSE)
   }
   invisible(TRUE)
 }
