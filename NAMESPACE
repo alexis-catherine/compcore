@@ -2,6 +2,7 @@
 
 export(check_basis)
 export(check_composition)
+export(check_logratio_variance)
 export(closure)
 export(clr)
 export(comp_ilr)

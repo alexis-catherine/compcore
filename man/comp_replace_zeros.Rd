@@ -9,10 +9,10 @@ comp_replace_zeros(Y, delta = 0.001, method = c("multiplicative", "squeeze"))
 \arguments{
 \item{Y}{Matrix or data frame of parts (proportions, percentages or
 counts). Each row is first rescaled to sum to 1, with a warning when
-that changes anything.}
+that changes anything. Rows that are all zero are an error.}
 
 \item{delta}{Replacement value on the proportion scale, for
-\code{method = "multiplicative"}.}
+\code{method = "multiplicative"}: a single number between 0 and 1.}
 
 \item{method}{\code{"multiplicative"} or \code{"squeeze"}.}
 }
@@ -54,6 +54,12 @@ that rule of thumb does not carry over; check a grid of \code{delta} instead.
 Multiplicative replacement works one row at a time, so it gives the
 same result whether data are subset before or after. The squeeze does
 not: apply it once, to the full data set, before any subsetting.
+
+Two warnings point at choices worth revisiting. A part that is zero in
+every row becomes the same value everywhere, so log-ratios against it
+only measure the other part; it is usually better dropped. And a
+\code{delta} above the smallest observed value in a row puts a zero above
+an observation.
 }
 \examples{
 Y <- rbind(c(0.6, 0.4, 0), c(0.2, 0.3, 0.5))

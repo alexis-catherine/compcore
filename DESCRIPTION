@@ -1,6 +1,6 @@
 Package: compcore
 Title: Log-Ratio Transforms and Summaries for Compositional Traits
-Version: 0.0.0.9000
+Version: 0.0.0.9001
 Authors@R:
     person("Alexis", "Garretson", email = "alexis.garretson@genetics.utah.edu",
            role = c("aut", "cre"))

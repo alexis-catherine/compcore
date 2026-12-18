@@ -60,7 +60,9 @@ comp_to_proportion <- function(mu, VA, VR, basis,
                                seed = NULL) {
   method <- match.arg(method)
   fixed_variance <- match.arg(fixed_variance)
+  check_basis(basis, nrow(basis))
   k <- ncol(basis)
+  check_sizes(mu, VA, VR, k)
   VP <- VA + VR
   if (method == "delta") {
     centre <- if (is.matrix(mu)) colMeans(mu) else mu
@@ -97,8 +99,8 @@ comp_to_proportion <- function(mu, VA, VR, basis,
   }
   parts <- rownames(basis)
   dimnames(VAy) <- dimnames(VPy) <- list(parts, parts)
-  out <- list(VA = VAy, VP = VPy, h2 = diag(VAy) / diag(VPy),
-              rG = stats::cov2cor(VAy), mean = Ey, J = EJ)
+  out <- list(VA = VAy, VP = VPy, h2 = variance_ratio(diag(VAy), diag(VPy)),
+              rG = safe_cor(VAy), mean = Ey, J = EJ)
   if (!is.null(seed)) out$seed <- seed
   out
 }
@@ -129,6 +131,11 @@ parse_logratios <- function(logratios, parts) {
   if (!is.character(logratios) || length(logratios) == 0 || anyNA(logratios)) {
     stop("`logratios` must be a character vector such as ",
          'c("fat/water", "prot/water").', call. = FALSE)
+  }
+  if (anyDuplicated(parts)) {
+    stop("`parts` has duplicated names: ",
+         paste(unique(parts[duplicated(parts)]), collapse = ", "), ".",
+         call. = FALSE)
   }
   labels <- gsub("\\s+", "", logratios)
   if (anyDuplicated(labels)) {
@@ -216,13 +223,13 @@ fixed_effect_cov <- function(mu, k) {
 contrast_summaries <- function(VA, VP, W, labels, what, skip_h2 = NULL) {
   GA <- crossprod(W, VA %*% W)
   GP <- crossprod(W, VP %*% W)
-  h2 <- diag(GA) / diag(GP)
+  h2 <- variance_ratio(diag(GA), diag(GP))
   names(h2) <- paste0("h2_", what, "[", labels, "]")
   h2 <- h2[!names(h2) %in% skip_h2]
   m <- ncol(W)
   if (m < 2) return(h2)
   pr <- pair_index(m)
-  rG <- stats::cov2cor(GA)[pr]
+  rG <- safe_cor(GA)[pr]
   names(rG) <- paste0("rG_", what, "[", labels[pr[, 1]], " ~ ",
                       labels[pr[, 2]], "]")
   c(h2, rG)
@@ -253,4 +260,49 @@ logratio_weights <- function(x, parts) {
   w[num] <- 1 / length(num)
   w[den] <- -1 / length(den)
   w
+}
+
+# Ratios of variances, such as heritabilities. A denominator that is zero,
+# or too small to tell from rounding error, gives NA with a warning
+# instead of Inf or NaN.
+variance_ratio <- function(num, den) {
+  tiny <- !is.finite(den) | den <= 0 |
+    den <= 1e-12 * max(c(0, den[is.finite(den)]))
+  out <- num / den
+  out[tiny] <- NA
+  if (any(tiny)) {
+    warning("Phenotypic variance is zero, or too small to compute, for ",
+            sum(tiny), " of ", length(den), " entries; their ",
+            "heritability is NA. This happens when a part is almost always ",
+            "absent or almost always the whole.", call. = FALSE)
+  }
+  out
+}
+
+# Correlation matrix from a covariance matrix, with NA (and no warning
+# from cov2cor) for entries whose variance is zero.
+safe_cor <- function(V) {
+  sd <- sqrt(pmax(diag(V), 0))
+  R <- V / outer(sd, sd)
+  R[sd == 0, ] <- NA
+  R[, sd == 0] <- NA
+  diag(R)[sd > 0] <- 1
+  R
+}
+
+# mu, VA and VR must match the k coordinates of the basis.
+check_sizes <- function(mu, VA, VR, k) {
+  mu_ok <- if (is.matrix(mu)) ncol(mu) == k else length(mu) == k
+  if (!mu_ok) {
+    stop("`mu` must have ", k, " values (or ", k, " columns), one per ilr ",
+         "coordinate of `basis`.", call. = FALSE)
+  }
+  for (nm in c("VA", "VR")) {
+    V <- get(nm)
+    if (!is.matrix(V) || !all(dim(V) == k)) {
+      stop("`", nm, "` must be a ", k, " x ", k, " matrix, one row and ",
+           "column per ilr coordinate of `basis`.", call. = FALSE)
+    }
+  }
+  invisible(TRUE)
 }

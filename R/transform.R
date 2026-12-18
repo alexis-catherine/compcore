@@ -23,8 +23,9 @@
 #' round(crossprod(Psi), 10)   # identity: columns are orthonormal
 #' colSums(Psi)                # zero: columns are contrasts
 comp_ilr_basis <- function(D, rotation = NULL, parts = NULL) {
-  if (!is.numeric(D) || length(D) != 1 || D < 2) {
-    stop("`D` must be a single number, at least 2.", call. = FALSE)
+  if (!is.numeric(D) || length(D) != 1 || is.na(D) || D < 2 ||
+      D != round(D)) {
+    stop("`D` must be a single whole number, at least 2.", call. = FALSE)
   }
   Psi <- matrix(0, D, D - 1)
   for (j in seq_len(D - 1)) {
@@ -162,8 +163,16 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
   if (is.null(basis)) {
     stop("No basis supplied, and `Z` has no \"basis\" attribute.", call. = FALSE)
   }
-  Z <- matrix(as.numeric(Z), ncol = ncol(basis))
-  Y <- closure(exp(Z %*% t(basis)))
+  k <- ncol(basis)
+  if (length(Z) %% k != 0) {
+    stop("`Z` has ", length(Z), " values, which is not a multiple of the ",
+         k, " coordinates in `basis`.", call. = FALSE)
+  }
+  Z <- matrix(as.numeric(Z), ncol = k)
+  # Subtracting each row's largest log value before exp() leaves the
+  # closed result unchanged and keeps exp() from overflowing.
+  L <- Z %*% t(basis)
+  Y <- closure(exp(L - apply(L, 1, max)))
   colnames(Y) <- rownames(basis)
   Y
 }
@@ -202,11 +211,17 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
 #' same result whether data are subset before or after. The squeeze does
 #' not: apply it once, to the full data set, before any subsetting.
 #'
+#' Two warnings point at choices worth revisiting. A part that is zero in
+#' every row becomes the same value everywhere, so log-ratios against it
+#' only measure the other part; it is usually better dropped. And a
+#' `delta` above the smallest observed value in a row puts a zero above
+#' an observation.
+#'
 #' @param Y Matrix or data frame of parts (proportions, percentages or
 #'   counts). Each row is first rescaled to sum to 1, with a warning when
-#'   that changes anything.
+#'   that changes anything. Rows that are all zero are an error.
 #' @param delta Replacement value on the proportion scale, for
-#'   `method = "multiplicative"`.
+#'   `method = "multiplicative"`: a single number between 0 and 1.
 #' @param method `"multiplicative"` or `"squeeze"`.
 #' @return A matrix of proportions with no zeros.
 #' @references
@@ -228,14 +243,29 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
 comp_replace_zeros <- function(Y, delta = 1e-3,
                           method = c("multiplicative", "squeeze")) {
   method <- match.arg(method)
+  if (method == "multiplicative" &&
+      (!is.numeric(delta) || length(delta) != 1 || is.na(delta) ||
+       delta <= 0 || delta >= 1)) {
+    stop("`delta` must be a single number between 0 and 1.", call. = FALSE)
+  }
   Y <- check_composition(Y, allow_zeros = TRUE)
   is_zero <- Y == 0
   counts <- colSums(is_zero)
   if (any(is_zero)) {
+    shown <- utils::head(which(counts > 0), 10)
+    more <- sum(counts > 0) - length(shown)
     message("Replacing ", sum(is_zero), " zeros in ",
             sum(rowSums(is_zero) > 0), " rows (",
-            paste(names(counts)[counts > 0], counts[counts > 0],
-                  sep = ": ", collapse = ", "), ").")
+            paste(names(counts)[shown], counts[shown], sep = ": ",
+                  collapse = ", "),
+            if (more > 0) paste0(", and ", more, " more parts"), ").")
+  }
+  always_zero <- names(counts)[counts == nrow(Y)]
+  if (nrow(Y) > 1 && length(always_zero)) {
+    warning("Zero in every row: ", paste(always_zero, collapse = ", "),
+            ". After replacement these parts are the same small value in ",
+            "every row, so log-ratios against them only measure the other ",
+            "part. Consider dropping them.", call. = FALSE)
   }
 
   if (method == "squeeze") {
@@ -253,6 +283,15 @@ comp_replace_zeros <- function(Y, delta = 1e-3,
   if (any(delta * n_zero >= 1)) {
     stop("`delta` is too large: delta times the number of zeros in a row ",
          "must be below 1.", call. = FALSE)
+  }
+  smallest <- apply(Y, 1, function(y) if (any(y > 0)) min(y[y > 0]) else NA)
+  above <- which(n_zero > 0 & smallest < delta)
+  if (length(above)) {
+    warning("`delta` (", signif(delta, 3), ") is larger than the smallest ",
+            "non-zero value in ", length(above), " row(s) (as low as ",
+            signif(min(smallest[above]), 3), "), so a zero would end up ",
+            "above an observed value. Consider a smaller `delta`.",
+            call. = FALSE)
   }
   for (i in which(n_zero > 0)) {
     z <- is_zero[i, ]

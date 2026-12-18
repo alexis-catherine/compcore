@@ -2,10 +2,13 @@
 % Please edit documentation in R/checks.R
 \name{check_composition}
 \alias{check_composition}
+\alias{check_logratio_variance}
 \alias{check_basis}
 \title{Check a composition or a basis}
 \usage{
 check_composition(Y, allow_zeros = FALSE, arg = "Y")
+
+check_logratio_variance(Y, arg = "Y", tol = 1e-10)
 
 check_basis(basis, D)
 }
@@ -17,28 +20,40 @@ and gives a line to replace them.}
 
 \item{arg}{Name of the argument, used in messages.}
 
+\item{tol}{Log-ratios whose variance is at most \code{tol} times the
+largest log-ratio variance count as constant.}
+
 \item{basis}{Candidate basis.}
 
 \item{D}{Number of parts.}
 }
 \value{
 \code{check_composition()}: the closed matrix.
-\code{check_basis()}: \code{TRUE}, invisibly.
+\code{check_logratio_variance()} and \code{check_basis()}: \code{TRUE}, invisibly.
 }
 \description{
 \code{check_composition()} returns \code{Y} as a numeric matrix with rows
 summing to 1, or stops with a message that says how to fix the problem.
 Rows summing to 100 are read as percentages, with a message; other rows
 that do not sum to 1 are rescaled, with a warning that gives the range
-of row sums. Unnamed parts are named \verb{p1, p2, ...}.
-\code{check_basis()} stops unless \code{basis} is a \verb{D x (D-1)} matrix with
-orthonormal columns that sum to zero.
+of row sums. Unnamed parts are named \verb{p1, p2, ...}. Missing, negative
+or infinite values, rows that are all zero, no rows, and duplicated
+part names are errors.
 }
 \details{
+\code{check_logratio_variance()} stops when every row has the same
+composition, or when some pairwise log-ratio is the same in every row
+(two parts proportional to each other). Variances of such log-ratios are
+zero, which breaks models fitted to them: run it before fitting.
+
+\code{check_basis()} stops unless \code{basis} is a \verb{D x (D-1)} matrix with
+orthonormal columns that sum to zero.
+
 These are experimental: their names and arguments may change.
 }
 \examples{
 check_composition(rbind(c(a = 50, b = 30, c = 20)))
+check_logratio_variance(rbind(c(a = 5, b = 3, c = 2), c(1, 1, 8)))
 check_basis(comp_ilr_basis(3), 3)
 }
 \seealso{
