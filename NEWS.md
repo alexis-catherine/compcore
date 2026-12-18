@@ -1,5 +1,13 @@
 # compcore 0.0.0.9000
 
+* `check_composition()` (and so every transform) now stops with a clear
+  message on infinite values, rows whose sum overflows, zero rows of input
+  and duplicated part names, instead of returning `NaN` or ambiguous
+  labels. `comp_replace_zeros()` checks that `delta` is one number in
+  (0, 1); before, `delta = 0` left zeros in place and a negative `delta`
+  gave negative proportions. `comp_ilr_inv()` stops when `Z` does not
+  have one value per basis column, instead of recycling. Valid input
+  gives the same results as before.
 * First version. Transforms, zero replacement, checks and proportion-scale
   back-transformation moved from compQG master 4494f15, with the
   `compositions::ilrBase()` row-name fix and the zero-delta documentation.

@@ -44,6 +44,9 @@ check_composition <- function(Y, allow_zeros = FALSE, arg = "Y") {
   if (anyNA(Y)) {
     stop("`", arg, "` contains missing values.", call. = FALSE)
   }
+  if (any(is.infinite(Y))) {
+    stop("`", arg, "` contains infinite values.", call. = FALSE)
+  }
   if (any(Y < 0)) {
     stop("`", arg, "` contains negative values.", call. = FALSE)
   }
@@ -63,10 +66,23 @@ check_composition <- function(Y, allow_zeros = FALSE, arg = "Y") {
   if (any(rowSums(Y) == 0)) {
     stop("Some rows of `", arg, "` are all zero.", call. = FALSE)
   }
+  if (nrow(Y) == 0) {
+    stop("`", arg, "` has no rows.", call. = FALSE)
+  }
   if (is.null(colnames(Y))) colnames(Y) <- paste0("p", seq_len(ncol(Y)))
   blank <- is.na(colnames(Y)) | colnames(Y) == ""
   colnames(Y)[blank] <- paste0("p", which(blank))
+  if (anyDuplicated(colnames(Y))) {
+    stop("`", arg, "` has duplicated part names: ",
+         paste(unique(colnames(Y)[duplicated(colnames(Y))]), collapse = ", "),
+         ".", call. = FALSE)
+  }
   sums <- rowSums(Y)
+  if (any(!is.finite(sums))) {
+    stop("Some rows of `", arg, "` sum to more than the largest number R ",
+         "can hold; divide `", arg, "` by a large constant first.",
+         call. = FALSE)
+  }
   if (all(abs(sums - 100) < 1e-4)) {
     message("Rows of `", arg, "` sum to 100; read as percentages.")
   } else if (any(abs(sums - 1) > 1e-6)) {

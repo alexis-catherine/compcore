@@ -162,6 +162,10 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
   if (is.null(basis)) {
     stop("No basis supplied, and `Z` has no \"basis\" attribute.", call. = FALSE)
   }
+  if (length(Z) %% ncol(basis) != 0) {
+    stop("`Z` must have ", ncol(basis), " coordinates per individual, one ",
+         "per column of `basis`.", call. = FALSE)
+  }
   Z <- matrix(as.numeric(Z), ncol = ncol(basis))
   Y <- closure(exp(Z %*% t(basis)))
   colnames(Y) <- rownames(basis)
@@ -228,6 +232,11 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
 comp_replace_zeros <- function(Y, delta = 1e-3,
                           method = c("multiplicative", "squeeze")) {
   method <- match.arg(method)
+  if (method == "multiplicative" &&
+      (!is.numeric(delta) || length(delta) != 1 || is.na(delta) ||
+       delta <= 0 || delta >= 1)) {
+    stop("`delta` must be a single number between 0 and 1.", call. = FALSE)
+  }
   Y <- check_composition(Y, allow_zeros = TRUE)
   is_zero <- Y == 0
   counts <- colSums(is_zero)
