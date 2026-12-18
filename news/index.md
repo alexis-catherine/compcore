@@ -1,5 +1,39 @@
 # Changelog
 
+## compcore 0.0.0.9001
+
+- Unusual inputs now give a clear error or a correct answer instead of a
+  silent NaN, Inf or wrong value:
+  - [`check_composition()`](https://alexisgarretson.com/compcore/reference/check_composition.md)
+    stops on infinite values, on no rows, on duplicated part names, and
+    on all-zero rows (naming them, before any advice to replace zeros).
+    Filled-in names for unnamed parts no longer clash with existing
+    names. Rows whose sum overflows are still closed.
+  - [`comp_replace_zeros()`](https://alexisgarretson.com/compcore/reference/comp_replace_zeros.md)
+    requires `delta` to be one number between 0 and 1, warns when a part
+    is zero in every row and when `delta` is above an observed value in
+    the row, and lists at most ten parts in its message.
+  - New
+    [`check_logratio_variance()`](https://alexisgarretson.com/compcore/reference/check_composition.md)
+    stops when every row has the same composition or when two parts are
+    proportional to each other, so a model is not fitted to a log-ratio
+    with zero variance.
+  - [`comp_ilr_inv()`](https://alexisgarretson.com/compcore/reference/comp_ilr.md)
+    checks the length of `Z` and no longer overflows for large
+    coordinates.
+    [`comp_ilr_basis()`](https://alexisgarretson.com/compcore/reference/comp_ilr_basis.md)
+    requires a whole number `D`.
+  - [`parse_logratios()`](https://alexisgarretson.com/compcore/reference/parse_logratios.md)
+    stops on duplicated part names.
+  - [`comp_to_proportion()`](https://alexisgarretson.com/compcore/reference/comp_to_proportion.md)
+    checks the sizes of `mu`, `VA` and `VR`. Heritabilities with zero
+    phenotypic variance are NA with a warning, rather than Inf or NaN,
+    here and in
+    [`logratio_summaries()`](https://alexisgarretson.com/compcore/reference/logratio_summaries.md)
+    and
+    [`coord_summaries()`](https://alexisgarretson.com/compcore/reference/logratio_summaries.md);
+    genetic correlations with a zero variance are NA.
+
 ## compcore 0.0.0.9000
 
 - First version. Transforms, zero replacement, checks and

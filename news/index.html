@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">compcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,13 +38,30 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9001" id="compcore-0009001">compcore 0.0.0.9001<a class="anchor" aria-label="anchor" href="#compcore-0009001"></a></h2>
+<ul><li>Unusual inputs now give a clear error or a correct answer instead of a silent NaN, Inf or wrong value:
+<ul><li>
+<code><a href="../reference/check_composition.html">check_composition()</a></code> stops on infinite values, on no rows, on duplicated part names, and on all-zero rows (naming them, before any advice to replace zeros). Filled-in names for unnamed parts no longer clash with existing names. Rows whose sum overflows are still closed.</li>
+<li>
+<code><a href="../reference/comp_replace_zeros.html">comp_replace_zeros()</a></code> requires <code>delta</code> to be one number between 0 and 1, warns when a part is zero in every row and when <code>delta</code> is above an observed value in the row, and lists at most ten parts in its message.</li>
+<li>New <code><a href="../reference/check_composition.html">check_logratio_variance()</a></code> stops when every row has the same composition or when two parts are proportional to each other, so a model is not fitted to a log-ratio with zero variance.</li>
+<li>
+<code><a href="../reference/comp_ilr.html">comp_ilr_inv()</a></code> checks the length of <code>Z</code> and no longer overflows for large coordinates. <code><a href="../reference/comp_ilr_basis.html">comp_ilr_basis()</a></code> requires a whole number <code>D</code>.</li>
+<li>
+<code><a href="../reference/parse_logratios.html">parse_logratios()</a></code> stops on duplicated part names.</li>
+<li>
+<code><a href="../reference/comp_to_proportion.html">comp_to_proportion()</a></code> checks the sizes of <code>mu</code>, <code>VA</code> and <code>VR</code>. Heritabilities with zero phenotypic variance are NA with a warning, rather than Inf or NaN, here and in <code><a href="../reference/logratio_summaries.html">logratio_summaries()</a></code> and <code><a href="../reference/logratio_summaries.html">coord_summaries()</a></code>; genetic correlations with a zero variance are NA.</li>
+</ul></li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9000" id="compcore-0009000">compcore 0.0.0.9000<a class="anchor" aria-label="anchor" href="#compcore-0009000"></a></h2>
 <ul><li>First version. Transforms, zero replacement, checks and proportion-scale back-transformation moved from compQG master 4494f15, with the <code><a href="https://rdrr.io/pkg/compositions/man/ilrBase.html" class="external-link">compositions::ilrBase()</a></code> row-name fix and the zero-delta documentation.</li>
 <li>compQG’s internal helpers are exported under the names compQG already uses, as experimental: <code><a href="../reference/closure.html">closure()</a></code>, <code><a href="../reference/closure.html">clr()</a></code>, <code><a href="../reference/ilr_jacobian.html">ilr_jacobian()</a></code>, <code><a href="../reference/variation_matrix.html">variation_matrix()</a></code>, <code><a href="../reference/parse_logratios.html">parse_logratios()</a></code>, <code><a href="../reference/logratio_summaries.html">logratio_summaries()</a></code>, <code><a href="../reference/logratio_summaries.html">coord_summaries()</a></code>, <code><a href="../reference/logratio_summaries.html">contrast_summaries()</a></code>, <code><a href="../reference/pair_index.html">pair_index()</a></code>, <code><a href="../reference/pair_index.html">contrast_labels()</a></code>, <code><a href="../reference/pair_index.html">match_basis()</a></code>, <code><a href="../reference/check_composition.html">check_composition()</a></code>, <code><a href="../reference/check_composition.html">check_basis()</a></code> and <code><a href="../reference/fixed_effect_cov.html">fixed_effect_cov()</a></code>. Calls from compQG work unchanged. Attaching compcore after compositions masks <code><a href="https://rdrr.io/pkg/compositions/man/clr.html" class="external-link">compositions::clr()</a></code>.</li>
 <li>
 <code><a href="../reference/comp_to_proportion.html">comp_to_proportion()</a></code> gains <code>seed</code>. Without it, results are the same as in compQG for the same <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code>.</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

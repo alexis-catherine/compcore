@@ -14,12 +14,12 @@ comp_replace_zeros(Y, delta = 0.001, method = c("multiplicative", "squeeze"))
 
   Matrix or data frame of parts (proportions, percentages or counts).
   Each row is first rescaled to sum to 1, with a warning when that
-  changes anything.
+  changes anything. Rows that are all zero are an error.
 
 - delta:
 
   Replacement value on the proportion scale, for
-  `method = "multiplicative"`.
+  `method = "multiplicative"`: a single number between 0 and 1.
 
 - method:
 
@@ -61,6 +61,12 @@ that rule of thumb does not carry over; check a grid of `delta` instead.
 Multiplicative replacement works one row at a time, so it gives the same
 result whether data are subset before or after. The squeeze does not:
 apply it once, to the full data set, before any subsetting.
+
+Two warnings point at choices worth revisiting. A part that is zero in
+every row becomes the same value everywhere, so log-ratios against it
+only measure the other part; it is usually better dropped. And a `delta`
+above the smallest observed value in a row puts a zero above an
+observation.
 
 ## References
 

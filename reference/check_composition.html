@@ -3,15 +3,15 @@
 summing to 1, or stops with a message that says how to fix the problem.
 Rows summing to 100 are read as percentages, with a message; other rows
 that do not sum to 1 are rescaled, with a warning that gives the range
-of row sums. Unnamed parts are named p1, p2, ....
-check_basis() stops unless basis is a D x (D-1) matrix with
-orthonormal columns that sum to zero."><meta property="og:description" content="check_composition() returns Y as a numeric matrix with rows
+of row sums. Unnamed parts are named p1, p2, .... Missing, negative
+or infinite values, rows that are all zero, no rows, and duplicated
+part names are errors."><meta property="og:description" content="check_composition() returns Y as a numeric matrix with rows
 summing to 1, or stops with a message that says how to fix the problem.
 Rows summing to 100 are read as percentages, with a message; other rows
 that do not sum to 1 are rescaled, with a warning that gives the range
-of row sums. Unnamed parts are named p1, p2, ....
-check_basis() stops unless basis is a D x (D-1) matrix with
-orthonormal columns that sum to zero."></head><body>
+of row sums. Unnamed parts are named p1, p2, .... Missing, negative
+or infinite values, rows that are all zero, no rows, and duplicated
+part names are errors."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -19,7 +19,7 @@ orthonormal columns that sum to zero."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">compcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,14 +55,16 @@ orthonormal columns that sum to zero."></head><body>
 summing to 1, or stops with a message that says how to fix the problem.
 Rows summing to 100 are read as percentages, with a message; other rows
 that do not sum to 1 are rescaled, with a warning that gives the range
-of row sums. Unnamed parts are named <code>p1, p2, ...</code>.
-<code>check_basis()</code> stops unless <code>basis</code> is a <code>D x (D-1)</code> matrix with
-orthonormal columns that sum to zero.</p>
+of row sums. Unnamed parts are named <code>p1, p2, ...</code>. Missing, negative
+or infinite values, rows that are all zero, no rows, and duplicated
+part names are errors.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">check_composition</span><span class="op">(</span><span class="va">Y</span>, allow_zeros <span class="op">=</span> <span class="cn">FALSE</span>, arg <span class="op">=</span> <span class="st">"Y"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">check_logratio_variance</span><span class="op">(</span><span class="va">Y</span>, arg <span class="op">=</span> <span class="st">"Y"</span>, tol <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">check_basis</span><span class="op">(</span><span class="va">basis</span>, <span class="va">D</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -84,6 +86,11 @@ and gives a line to replace them.</p></dd>
 <dd><p>Name of the argument, used in messages.</p></dd>
 
 
+<dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
+<dd><p>Log-ratios whose variance is at most <code>tol</code> times the
+largest log-ratio variance count as constant.</p></dd>
+
+
 <dt id="arg-basis">basis<a class="anchor" aria-label="anchor" href="#arg-basis"></a></dt>
 <dd><p>Candidate basis.</p></dd>
 
@@ -95,11 +102,17 @@ and gives a line to replace them.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>check_composition()</code>: the closed matrix.
-<code>check_basis()</code>: <code>TRUE</code>, invisibly.</p>
+<code>check_logratio_variance()</code> and <code>check_basis()</code>: <code>TRUE</code>, invisibly.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>These are experimental: their names and arguments may change.</p>
+    <p><code>check_logratio_variance()</code> stops when every row has the same
+composition, or when some pairwise log-ratio is the same in every row
+(two parts proportional to each other). Variances of such log-ratios are
+zero, which breaks models fitted to them: run it before fitting.</p>
+<p><code>check_basis()</code> stops unless <code>basis</code> is a <code>D x (D-1)</code> matrix with
+orthonormal columns that sum to zero.</p>
+<p>These are experimental: their names and arguments may change.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -122,6 +135,8 @@ and gives a line to replace them.</p></dd>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Rows of `Y` sum to 100; read as percentages.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        a   b   c</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.5 0.3 0.2</span>
+<span class="r-in"><span><span class="fu">check_logratio_variance</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">5</span>, b <span class="op">=</span> <span class="fl">3</span>, c <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Rows of `Y` rescaled to sum to 1 (row sums range from 10 to 10).</span>
 <span class="r-in"><span><span class="fu">check_basis</span><span class="op">(</span><span class="fu"><a href="comp_ilr_basis.html">comp_ilr_basis</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>

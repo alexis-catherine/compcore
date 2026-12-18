@@ -22,6 +22,7 @@ Between proportions, centred log-ratios and ilr coordinates.
 - [`comp_replace_zeros()`](https://alexisgarretson.com/compcore/reference/comp_replace_zeros.md)
   : Replace zeros in a composition
 - [`check_composition()`](https://alexisgarretson.com/compcore/reference/check_composition.md)
+  [`check_logratio_variance()`](https://alexisgarretson.com/compcore/reference/check_composition.md)
   [`check_basis()`](https://alexisgarretson.com/compcore/reference/check_composition.md)
   : Check a composition or a basis
 

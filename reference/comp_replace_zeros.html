@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">compcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,12 +54,12 @@
 <dl><dt id="arg-y">Y<a class="anchor" aria-label="anchor" href="#arg-y"></a></dt>
 <dd><p>Matrix or data frame of parts (proportions, percentages or
 counts). Each row is first rescaled to sum to 1, with a warning when
-that changes anything.</p></dd>
+that changes anything. Rows that are all zero are an error.</p></dd>
 
 
 <dt id="arg-delta">delta<a class="anchor" aria-label="anchor" href="#arg-delta"></a></dt>
 <dd><p>Replacement value on the proportion scale, for
-<code>method = "multiplicative"</code>.</p></dd>
+<code>method = "multiplicative"</code>: a single number between 0 and 1.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -99,6 +99,11 @@ that rule of thumb does not carry over; check a grid of <code>delta</code> inste
 <p>Multiplicative replacement works one row at a time, so it gives the
 same result whether data are subset before or after. The squeeze does
 not: apply it once, to the full data set, before any subsetting.</p>
+<p>Two warnings point at choices worth revisiting. A part that is zero in
+every row becomes the same value everywhere, so log-ratios against it
+only measure the other part; it is usually better dropped. And a
+<code>delta</code> above the smallest observed value in a row puts a zero above
+an observation.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
