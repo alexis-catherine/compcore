@@ -305,6 +305,27 @@ the rule of thumb does not carry over. There, and whenever many records
 have zeros in the same part, check that conclusions hold over a grid of
 `delta` values, or merge that part with a related one.
 
+Deconvolution adds a second problem: near-zeros. Methods such as
+BayesPrism rarely return an exact zero; a cell type they find absent gets
+a value such as `1e-6`. Literal replacement changes nothing there, since
+nothing is exactly zero, and those values become log-ratios far out in
+the tail. `below_delta = TRUE` treats every value below `delta` as a zero,
+so `delta` acts as a detection limit:
+
+```{r below-delta}
+Yd <- rbind(c(cm = 0.62, fib = 0.30, endo = 0.0799990, imm = 1e-6),
+            c(cm = 0.55, fib = 0.33, endo = 0.0900000, imm = 0.03))
+comp_replace_zeros(Yd, delta = 1e-3)                      # unchanged
+comp_replace_zeros(Yd, delta = 1e-3, below_delta = TRUE)  # 1e-6 -> 1e-3
+```
+
+The choice can matter far more than the choice between exact-zero
+methods: in deconvolved mouse liver proportions it moved one QTL peak from
+`-log10 p` near 4 to above 7 while leaving the other loci where they were.
+When the proportions come from deconvolution, run the analysis with and
+without `below_delta`, and over a few values of `delta`, and report which
+results hold under all of them.
+
 ## 8. Summary
 
 Include every part, including any remainder such as water in milk or

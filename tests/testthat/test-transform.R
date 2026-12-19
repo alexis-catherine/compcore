@@ -208,3 +208,25 @@ test_that("variation_matrix() gives log-ratio variances and is basis-free", {
 test_that("pair_index() lists pairs i < j in order", {
   expect_equal(pair_index(3), rbind(c(1, 2), c(1, 3), c(2, 3)))
 })
+
+test_that("below_delta replaces values under delta as zeros", {
+  Y <- rbind(a = c(0.6, 0.4 - 1e-6, 1e-6), b = c(0.2, 0.3, 0.5),
+             c = c(0.5, 0.5, 0))
+  literal <- suppressMessages(comp_replace_zeros(Y, delta = 1e-3))
+  expect_equal(unname(literal[1, ]), Y[1, ])
+  expect_message(comp_replace_zeros(Y, delta = 1e-3, below_delta = TRUE),
+                 "2 values below `delta` in 2 rows")
+  out <- suppressMessages(comp_replace_zeros(Y, delta = 1e-3,
+                                             below_delta = TRUE))
+  expect_equal(unname(out[1, 3]), 1e-3)
+  expect_equal(unname(out[1, 1] / out[1, 2]), 0.6 / (0.4 - 1e-6))
+  expect_equal(unname(rowSums(out)), rep(1, 3))
+  expect_equal(unname(out[2, ]), Y[2, ])
+  # exact zeros are handled as before
+  expect_equal(out[3, ], literal[3, ])
+  expect_error(comp_replace_zeros(Y, below_delta = TRUE, method = "squeeze"),
+               "multiplicative")
+  expect_error(comp_replace_zeros(Y, below_delta = NA), "TRUE or FALSE")
+  expect_error(suppressWarnings(comp_replace_zeros(Y, delta = 0.6, below_delta = TRUE)),
+               "too large")
+})

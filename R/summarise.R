@@ -192,6 +192,111 @@ coord_summaries <- function(VA, VP, basis) {
   contrast_summaries(VA, VP, diag(ncol(basis)), lab, "coord")
 }
 
+#' Summaries of a genetic and residual covariance of a composition
+#'
+#' The usual basis-free summaries of ilr-scale genetic (`VA`) and residual
+#' (`VR`) covariance matrices, such as those from a multivariate mixed
+#' model of the ilr coordinates:
+#'
+#' * `h2_trace`: total compositional heritability, `tr(VA) / tr(VA + VR)`,
+#'   the share of the total (Aitchison) variance of the composition that is
+#'   genetic. Every orthonormal basis gives the same value.
+#' * `h2_min`, `h2_max`: the range of heritability over all log-contrasts,
+#'   the eigenvalues of `VP^-1 VA` with `VP = VA + VR`.
+#' * `gmax_share` and `gmax[part]`: the share of `tr(VA)` on the leading
+#'   genetic direction, and that direction as clr loadings, signed so that
+#'   the largest loading is positive (or to agree with `gmax_ref`).
+#' * `h2_logratio[a/b]` and `rG_logratio[a/b ~ c/d]`: heritability of every
+#'   pairwise log-ratio and the genetic correlations among them, from
+#'   [logratio_summaries()].
+#' * With `mu`, `h2_prop[part]` and `rG_prop[a/b]`: heritability and
+#'   genetic correlation of the proportions themselves, from
+#'   [comp_to_proportion()]. Negative `rG_prop` are partly forced by
+#'   closure; the log-ratio summaries are free of that.
+#'
+#' The names follow those of compQG, so tables from the two line up.
+#'
+#' @section Scale of `VA`: A heritability needs `VA` on the scale of the
+#'   genetic variance among the individuals measured. Mixed models
+#'   parameterise it per unit of a relationship matrix `A`, so the genetic
+#'   variance in the sample is `VA` times the mean of `diag(A)` (minus the
+#'   mean of `A`, which is small in large outbred samples). For example,
+#'   qtl2comp's `est_comp_vc()` uses `A = 2K` with qtl2's kinship `K`, as
+#'   [qtl2::est_herit()] does, and its `summary()` method passes
+#'   `VA = G * mean(diag(2 * K))`. In inbred strains `diag(2K)` is 2, so
+#'   the scaling doubles `G`; in outbred mice it is close to 1.
+#'
+#' These summaries are experimental: their names and arguments may change.
+#'
+#' @param VA,VR Genetic and residual covariance matrices on the ilr scale,
+#'   in `basis`. Add any other random-effect variances to `VR`.
+#' @param basis The basis they are expressed in; its row names name the
+#'   parts.
+#' @param mu Optional mean on the ilr scale (a vector, or a matrix with one
+#'   row per individual) for the proportion-scale summaries.
+#' @param method,n_mc,seed Passed to [comp_to_proportion()] when `mu` is
+#'   given.
+#' @param gmax_ref Optional clr loadings; `gmax` is signed to agree with
+#'   them, to compare directions across fits.
+#' @return A named numeric vector.
+#' @family log-ratio summaries
+#' @export
+#' @examples
+#' B <- comp_ilr_basis(3, parts = c("a", "b", "c"))
+#' VA <- matrix(c(0.4, 0.1, 0.1, 0.3), 2)
+#' VR <- diag(0.5, 2)
+#' comp_vc_summary(VA, VR, B)
+#' # with the proportion scale
+#' mu <- as.numeric(comp_ilr(rbind(c(0.6, 0.3, 0.1)), B))
+#' comp_vc_summary(VA, VR, B, mu = mu, n_mc = 1e4, seed = 1)
+comp_vc_summary <- function(VA, VR, basis, mu = NULL,
+                            method = c("exact", "delta"), n_mc = 1e5,
+                            seed = NULL, gmax_ref = NULL) {
+  method <- match.arg(method)
+  check_basis(basis, nrow(basis))
+  k <- ncol(basis)
+  D <- nrow(basis)
+  for (nm in c("VA", "VR")) {
+    V <- get(nm)
+    if (!is.matrix(V) || !all(dim(V) == k)) {
+      stop("`", nm, "` must be a ", k, " x ", k, " matrix, one row and ",
+           "column per ilr coordinate of `basis`.", call. = FALSE)
+    }
+    check_covariance(V, nm)
+  }
+  parts <- rownames(basis)
+  if (is.null(parts)) parts <- paste0("p", seq_len(D))
+  VP <- VA + VR
+  h2_trace <- variance_ratio(sum(diag(VA)), sum(diag(VP)))
+  ev <- Re(eigen(solve(VP, VA), only.values = TRUE)$values)
+  eg <- eigen(VA, symmetric = TRUE)
+  gmax <- drop(basis %*% eg$vectors[, 1])
+  flip <- if (is.null(gmax_ref)) {
+    gmax[which.max(abs(gmax))] < 0
+  } else {
+    sum(gmax * gmax_ref) < 0
+  }
+  if (flip) gmax <- -gmax
+  names(gmax) <- paste0("gmax[", parts, "]")
+  pr <- pair_index(D)
+  W <- matrix(0, D, nrow(pr), dimnames = list(parts, paste0(
+    parts[pr[, 1]], "/", parts[pr[, 2]])))
+  W[cbind(pr[, 1], seq_len(nrow(pr)))] <- 1
+  W[cbind(pr[, 2], seq_len(nrow(pr)))] <- -1
+  lr <- logratio_summaries(VA, VP, basis, W)
+  prop <- NULL
+  if (!is.null(mu)) {
+    bt <- comp_to_proportion(mu, VA, VR, basis, method, n_mc, seed = seed)
+    h2_prop <- stats::setNames(bt$h2, paste0("h2_prop[", parts, "]"))
+    rG_prop <- stats::setNames(bt$rG[pr], paste0("rG_prop[", parts[pr[, 1]],
+                                                 "/", parts[pr[, 2]], "]"))
+    prop <- c(h2_prop, rG_prop)
+  }
+  c(h2_trace = h2_trace, h2_min = min(ev), h2_max = max(ev),
+    gmax_share = if (sum(eg$values) > 0) eg$values[1] / sum(eg$values) else NA,
+    gmax, lr, prop)
+}
+
 #' Covariance of fixed-effect predictions
 #'
 #' The covariance, across records, of the fixed-effect predictions on the

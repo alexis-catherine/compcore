@@ -56,6 +56,7 @@ logratio_summaries(VA, VP, B, W)
 }
 \seealso{
 Other log-ratio summaries: 
+\code{\link{comp_vc_summary}()},
 \code{\link{parse_logratios}()}
 }
 \concept{log-ratio summaries}
