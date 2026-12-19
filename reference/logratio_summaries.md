@@ -67,6 +67,7 @@ These are experimental: their names and arguments may change.
 ## See also
 
 Other log-ratio summaries:
+[`comp_vc_summary()`](https://alexisgarretson.com/compcore/reference/comp_vc_summary.md),
 [`parse_logratios()`](https://alexisgarretson.com/compcore/reference/parse_logratios.md)
 
 ## Examples

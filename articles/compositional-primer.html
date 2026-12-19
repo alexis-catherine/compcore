@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">compcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -423,6 +423,32 @@ deconvolution, reflect estimation error rather than a missing count, so
 the rule of thumb does not carry over. There, and whenever many records
 have zeros in the same part, check that conclusions hold over a grid of
 <code>delta</code> values, or merge that part with a related one.</p>
+<p>Deconvolution adds a second problem: near-zeros. Methods such as
+BayesPrism rarely return an exact zero; a cell type they find absent
+gets a value such as <code>1e-6</code>. Literal replacement changes
+nothing there, since nothing is exactly zero, and those values become
+log-ratios far out in the tail. <code>below_delta = TRUE</code> treats
+every value below <code>delta</code> as a zero, so <code>delta</code>
+acts as a detection limit:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">Yd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cm <span class="op">=</span> <span class="fl">0.62</span>, fib <span class="op">=</span> <span class="fl">0.30</span>, endo <span class="op">=</span> <span class="fl">0.0799990</span>, imm <span class="op">=</span> <span class="fl">1e-6</span><span class="op">)</span>,</span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cm <span class="op">=</span> <span class="fl">0.55</span>, fib <span class="op">=</span> <span class="fl">0.33</span>, endo <span class="op">=</span> <span class="fl">0.0900000</span>, imm <span class="op">=</span> <span class="fl">0.03</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/comp_replace_zeros.html">comp_replace_zeros</a></span><span class="op">(</span><span class="va">Yd</span>, delta <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span>                      <span class="co"># unchanged</span></span>
+<span><span class="co">#&gt;        cm  fib     endo   imm</span></span>
+<span><span class="co">#&gt; [1,] 0.62 0.30 0.079999 1e-06</span></span>
+<span><span class="co">#&gt; [2,] 0.55 0.33 0.090000 3e-02</span></span>
+<span><span class="fu"><a href="../reference/comp_replace_zeros.html">comp_replace_zeros</a></span><span class="op">(</span><span class="va">Yd</span>, delta <span class="op">=</span> <span class="fl">1e-3</span>, below_delta <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>  <span class="co"># 1e-6 -&gt; 1e-3</span></span>
+<span><span class="co">#&gt; Replacing 1 values below `delta` in 1 rows (imm: 1).</span></span>
+<span><span class="co">#&gt;             cm       fib       endo   imm</span></span>
+<span><span class="co">#&gt; [1,] 0.6193806 0.2997003 0.07991908 0.001</span></span>
+<span><span class="co">#&gt; [2,] 0.5500000 0.3300000 0.09000000 0.030</span></span></code></pre></div>
+<p>The choice can matter far more than the choice between exact-zero
+methods: in deconvolved mouse liver proportions it moved one QTL peak
+from <code>-log10 p</code> near 4 to above 7 while leaving the other
+loci where they were. When the proportions come from deconvolution, run
+the analysis with and without <code>below_delta</code>, and over a few
+values of <code>delta</code>, and report which results hold under all of
+them.</p>
 </div>
 <div class="section level2">
 <h2 id="summary">8. Summary<a class="anchor" aria-label="anchor" href="#summary"></a>

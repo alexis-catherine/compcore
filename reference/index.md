@@ -35,6 +35,8 @@ proportions from ilr-scale covariance matrices.
   : Variation matrix
 - [`parse_logratios()`](https://alexisgarretson.com/compcore/reference/parse_logratios.md)
   : Named log-ratios as clr weights
+- [`comp_vc_summary()`](https://alexisgarretson.com/compcore/reference/comp_vc_summary.md)
+  : Summaries of a genetic and residual covariance of a composition
 - [`logratio_summaries()`](https://alexisgarretson.com/compcore/reference/logratio_summaries.md)
   [`coord_summaries()`](https://alexisgarretson.com/compcore/reference/logratio_summaries.md)
   [`contrast_summaries()`](https://alexisgarretson.com/compcore/reference/logratio_summaries.md)

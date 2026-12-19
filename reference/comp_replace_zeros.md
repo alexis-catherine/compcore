@@ -5,7 +5,12 @@ Two methods are available.
 ## Usage
 
 ``` r
-comp_replace_zeros(Y, delta = 0.001, method = c("multiplicative", "squeeze"))
+comp_replace_zeros(
+  Y,
+  delta = 0.001,
+  method = c("multiplicative", "squeeze"),
+  below_delta = FALSE
+)
 ```
 
 ## Arguments
@@ -24,6 +29,11 @@ comp_replace_zeros(Y, delta = 0.001, method = c("multiplicative", "squeeze"))
 - method:
 
   `"multiplicative"` or `"squeeze"`.
+
+- below_delta:
+
+  If `TRUE`, values below `delta` are replaced as zeros are, with
+  `method = "multiplicative"`. See the section on near-zeros.
 
 ## Value
 
@@ -57,6 +67,23 @@ the counts, so in large data sets it behaves like a very small `delta`.
 Zeros in estimated proportions, such as those from cell-type
 deconvolution, reflect estimation error rather than a missing count, so
 that rule of thumb does not carry over; check a grid of `delta` instead.
+
+## Near-zeros and `below_delta`
+
+Estimated proportions often have no exact zeros but many values far
+below anything the method can resolve: BayesPrism, for example, returns
+values near `1e-6` for cell types it finds absent. Literal replacement
+leaves these alone, so they become extreme log-ratios that can dominate
+a scan or a heritability estimate. With `below_delta = TRUE`, every
+value below `delta` (after each row is closed to sum to 1) is treated as
+a zero and set to `delta`, and the rest of the row is shrunk as for a
+zero, so `delta` acts as a detection limit. In deconvolved cell-type
+proportions this choice can move a QTL peak a long way (in one mouse
+liver data set, from `-log10 p` near 4 to above 7) while other loci do
+not move. Use it when a method's output has a floor of tiny values,
+choose `delta` near the smallest proportion you believe, and report
+results under both settings, keeping loci that hold under both apart
+from those that do not.
 
 Multiplicative replacement works one row at a time, so it gives the same
 result whether data are subset before or after. The squeeze does not:
@@ -110,4 +137,11 @@ comp_replace_zeros(Y, method = "squeeze")
 #>             p1        p2        p3
 #> [1,] 0.4666667 0.3666667 0.1666667
 #> [2,] 0.2666667 0.3166667 0.4166667
+# deconvolution output with a floor of tiny values
+Y2 <- rbind(c(0.6, 0.399999, 1e-6), c(0.2, 0.3, 0.5))
+comp_replace_zeros(Y2, delta = 1e-3, below_delta = TRUE)
+#> Replacing 1 values below `delta` in 1 rows (p3: 1).
+#>             p1        p2    p3
+#> [1,] 0.5994006 0.3995994 0.001
+#> [2,] 0.2000000 0.3000000 0.500
 ```

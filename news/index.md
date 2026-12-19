@@ -1,5 +1,24 @@
 # Changelog
 
+## compcore 0.0.0.9002
+
+- New
+  [`comp_vc_summary()`](https://alexisgarretson.com/compcore/reference/comp_vc_summary.md)
+  gives the usual basis-free summaries of an ilr-scale genetic and
+  residual covariance in one call: total compositional heritability
+  (`h2_trace`), its range over log-contrasts, the leading genetic
+  direction `gmax`, pairwise log-ratio heritabilities and genetic
+  correlations, and, given a mean, proportion-scale heritabilities and
+  genetic correlations. Its documentation explains how to put a genetic
+  covariance fitted per unit of a relationship matrix on the scale of
+  the sample.
+- [`comp_replace_zeros()`](https://alexisgarretson.com/compcore/reference/comp_replace_zeros.md)
+  gains `below_delta = FALSE`. With `TRUE`, values below `delta` count
+  as zeros, so `delta` acts as a detection limit for estimated
+  proportions, such as deconvolution output, that have a floor of tiny
+  values instead of exact zeros. Its help page and section 7 of the
+  primer say when to use it.
+
 ## compcore 0.0.0.9001
 
 - Unusual inputs now give a clear error or a correct answer instead of a

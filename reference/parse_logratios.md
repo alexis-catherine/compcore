@@ -37,6 +37,7 @@ This is experimental: its name and arguments may change.
 ## See also
 
 Other log-ratio summaries:
+[`comp_vc_summary()`](https://alexisgarretson.com/compcore/reference/comp_vc_summary.md),
 [`logratio_summaries()`](https://alexisgarretson.com/compcore/reference/logratio_summaries.md)
 
 ## Examples
