@@ -131,3 +131,36 @@ test_that("fixed_effect_cov() is the covariance of the means", {
   expect_equal(fixed_effect_cov(M, 2), matrix(c(2 / 3, 0, 0, 0), 2))
   expect_equal(fixed_effect_cov(c(1, 2), 2), matrix(0, 2, 2))
 })
+
+test_that("comp_vc_summary() gives basis-free summaries", {
+  parts <- c("a", "b", "c", "d")
+  B1 <- comp_ilr_basis(4, parts = parts)
+  B2 <- comp_sbp_basis(rbind(a = c(1, 1, 0), b = c(1, -1, 0),
+                             c = c(-1, 0, 1), d = c(-1, 0, -1)))
+  set.seed(3)
+  M <- matrix(rnorm(9), 3)
+  VA <- crossprod(M) / 3
+  VR <- diag(c(0.5, 0.3, 0.4))
+  s1 <- comp_vc_summary(VA, VR, B1)
+  # the same covariance in another basis: Q' V Q with Q = B1' B2
+  Q <- crossprod(B1, B2[parts, ])
+  s2 <- comp_vc_summary(crossprod(Q, VA %*% Q), crossprod(Q, VR %*% Q),
+                        B2[parts, ])
+  expect_equal(s1, s2)
+  expect_equal(unname(s1["h2_trace"]),
+               sum(diag(VA)) / sum(diag(VA + VR)))
+  expect_true(s1["h2_min"] <= s1["h2_trace"] && s1["h2_trace"] <= s1["h2_max"])
+  gmax <- s1[grep("^gmax\\[", names(s1))]
+  expect_equal(sum(gmax), 0)
+  expect_equal(sum(gmax^2), 1)
+  expect_true(max(gmax) >= max(-gmax))
+  expect_equal(s1[["h2_logratio[a/b]"]],
+               logratio_summaries(VA, VA + VR, B1, parse_logratios("a/b",
+                                                                   parts))[[1]])
+  expect_length(grep("^rG_logratio", names(s1)), choose(6, 2))
+  mu <- c(0.2, -0.1, 0.3)
+  s3 <- comp_vc_summary(VA, VR, B1, mu = mu, method = "delta")
+  bt <- comp_to_proportion(mu, VA, VR, B1, "delta")
+  expect_equal(unname(s3[paste0("h2_prop[", parts, "]")]), unname(bt$h2))
+  expect_error(comp_vc_summary(VA[1:2, 1:2], VR, B1), "3 x 3")
+})

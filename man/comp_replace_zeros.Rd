@@ -4,7 +4,12 @@
 \alias{comp_replace_zeros}
 \title{Replace zeros in a composition}
 \usage{
-comp_replace_zeros(Y, delta = 0.001, method = c("multiplicative", "squeeze"))
+comp_replace_zeros(
+  Y,
+  delta = 0.001,
+  method = c("multiplicative", "squeeze"),
+  below_delta = FALSE
+)
 }
 \arguments{
 \item{Y}{Matrix or data frame of parts (proportions, percentages or
@@ -15,6 +20,10 @@ that changes anything. Rows that are all zero are an error.}
 \code{method = "multiplicative"}: a single number between 0 and 1.}
 
 \item{method}{\code{"multiplicative"} or \code{"squeeze"}.}
+
+\item{below_delta}{If \code{TRUE}, values below \code{delta} are replaced as
+zeros are, with \code{method = "multiplicative"}. See the section on
+near-zeros.}
 }
 \value{
 A matrix of proportions with no zeros.
@@ -50,6 +59,23 @@ the counts, so in large data sets it behaves like a very small \code{delta}.
 Zeros in estimated proportions, such as those from cell-type
 deconvolution, reflect estimation error rather than a missing count, so
 that rule of thumb does not carry over; check a grid of \code{delta} instead.
+}
+\section{Near-zeros and \code{below_delta}}{
+ Estimated proportions often have
+no exact zeros but many values far below anything the method can
+resolve: BayesPrism, for example, returns values near \code{1e-6} for cell
+types it finds absent. Literal replacement leaves these alone, so they
+become extreme log-ratios that can dominate a scan or a heritability
+estimate. With \code{below_delta = TRUE}, every value below \code{delta}
+(after each row is closed to sum to 1) is treated as a zero and set to
+\code{delta}, and the rest of the row is shrunk as for a zero, so \code{delta}
+acts as a detection limit. In deconvolved cell-type proportions this
+choice can move a QTL peak a long way (in one mouse liver data set,
+from \verb{-log10 p} near 4 to above 7) while other loci do not move. Use
+it when a method's output has a floor of
+tiny values, choose \code{delta} near the smallest proportion you believe,
+and report results under both settings, keeping loci that hold under
+both apart from those that do not.
 
 Multiplicative replacement works one row at a time, so it gives the
 same result whether data are subset before or after. The squeeze does
@@ -61,10 +87,14 @@ only measure the other part; it is usually better dropped. And a
 \code{delta} above the smallest observed value in a row puts a zero above
 an observation.
 }
+
 \examples{
 Y <- rbind(c(0.6, 0.4, 0), c(0.2, 0.3, 0.5))
 comp_replace_zeros(Y, delta = 1e-3)
 comp_replace_zeros(Y, method = "squeeze")
+# deconvolution output with a floor of tiny values
+Y2 <- rbind(c(0.6, 0.399999, 1e-6), c(0.2, 0.3, 0.5))
+comp_replace_zeros(Y2, delta = 1e-3, below_delta = TRUE)
 }
 \references{
 Martin-Fernandez JA, Barcelo-Vidal C, Pawlowsky-Glahn V (2003). Dealing

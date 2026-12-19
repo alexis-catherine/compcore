@@ -34,6 +34,7 @@ reference:
     contents:
       - variation_matrix
       - parse_logratios
+      - comp_vc_summary
       - logratio_summaries
       - comp_to_proportion
       - fixed_effect_cov

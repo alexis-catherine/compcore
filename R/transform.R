@@ -207,6 +207,23 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
 #' deconvolution, reflect estimation error rather than a missing count, so
 #' that rule of thumb does not carry over; check a grid of `delta` instead.
 #'
+#' @section Near-zeros and `below_delta`: Estimated proportions often have
+#'   no exact zeros but many values far below anything the method can
+#'   resolve: BayesPrism, for example, returns values near `1e-6` for cell
+#'   types it finds absent. Literal replacement leaves these alone, so they
+#'   become extreme log-ratios that can dominate a scan or a heritability
+#'   estimate. With `below_delta = TRUE`, every value below `delta`
+#'   (after each row is closed to sum to 1) is treated as a zero and set to
+#'   `delta`, and the other parts are rescaled, keeping their ratios, so the
+#'   row sums to 1. `delta`
+#'   acts as a detection limit. In deconvolved cell-type proportions this
+#'   choice can move a QTL peak a long way (in one mouse liver data set,
+#'   from `-log10 p` near 4 to above 7) while other loci do not move. Use
+#'   it when a method's output has a floor of
+#'   tiny values, choose `delta` near the smallest proportion you believe,
+#'   and report results under both settings, keeping loci that hold under
+#'   both apart from those that do not.
+#'
 #' Multiplicative replacement works one row at a time, so it gives the
 #' same result whether data are subset before or after. The squeeze does
 #' not: apply it once, to the full data set, before any subsetting.
@@ -223,6 +240,9 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
 #' @param delta Replacement value on the proportion scale, for
 #'   `method = "multiplicative"`: a single number between 0 and 1.
 #' @param method `"multiplicative"` or `"squeeze"`.
+#' @param below_delta If `TRUE`, values below `delta` are replaced as
+#'   zeros are, with `method = "multiplicative"`. See the section on
+#'   near-zeros.
 #' @return A matrix of proportions with no zeros.
 #' @references
 #' Martin-Fernandez JA, Barcelo-Vidal C, Pawlowsky-Glahn V (2003). Dealing
@@ -240,21 +260,34 @@ comp_ilr_inv <- function(Z, basis = attr(Z, "basis")) {
 #' Y <- rbind(c(0.6, 0.4, 0), c(0.2, 0.3, 0.5))
 #' comp_replace_zeros(Y, delta = 1e-3)
 #' comp_replace_zeros(Y, method = "squeeze")
+#' # deconvolution output with a floor of tiny values
+#' Y2 <- rbind(c(0.6, 0.399999, 1e-6), c(0.2, 0.3, 0.5))
+#' comp_replace_zeros(Y2, delta = 1e-3, below_delta = TRUE)
 comp_replace_zeros <- function(Y, delta = 1e-3,
-                          method = c("multiplicative", "squeeze")) {
+                          method = c("multiplicative", "squeeze"),
+                          below_delta = FALSE) {
   method <- match.arg(method)
   if (method == "multiplicative" &&
       (!is.numeric(delta) || length(delta) != 1 || is.na(delta) ||
        delta <= 0 || delta >= 1)) {
     stop("`delta` must be a single number between 0 and 1.", call. = FALSE)
   }
+  if (!isTRUE(below_delta) && !isFALSE(below_delta)) {
+    stop("`below_delta` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (below_delta && method != "multiplicative") {
+    stop("`below_delta = TRUE` needs `method = \"multiplicative\"`.",
+         call. = FALSE)
+  }
   Y <- check_composition(Y, allow_zeros = TRUE)
-  is_zero <- Y == 0
+  # With below_delta, values below delta (after closure) count as zeros.
+  is_zero <- if (below_delta) Y < delta else Y == 0
   counts <- colSums(is_zero)
   if (any(is_zero)) {
     shown <- utils::head(which(counts > 0), 10)
     more <- sum(counts > 0) - length(shown)
-    message("Replacing ", sum(is_zero), " zeros in ",
+    message("Replacing ", sum(is_zero),
+            if (below_delta) " values below `delta`" else " zeros", " in ",
             sum(rowSums(is_zero) > 0), " rows (",
             paste(names(counts)[shown], counts[shown], sep = ": ",
                   collapse = ", "),
@@ -262,7 +295,8 @@ comp_replace_zeros <- function(Y, delta = 1e-3,
   }
   always_zero <- names(counts)[counts == nrow(Y)]
   if (nrow(Y) > 1 && length(always_zero)) {
-    warning("Zero in every row: ", paste(always_zero, collapse = ", "),
+    warning(if (below_delta) "Below `delta` in every row: " else
+              "Zero in every row: ", paste(always_zero, collapse = ", "),
             ". After replacement these parts are the same small value in ",
             "every row, so log-ratios against them only measure the other ",
             "part. Consider dropping them.", call. = FALSE)
@@ -281,11 +315,13 @@ comp_replace_zeros <- function(Y, delta = 1e-3,
 
   n_zero <- rowSums(is_zero)
   if (any(delta * n_zero >= 1)) {
-    stop("`delta` is too large: delta times the number of zeros in a row ",
-         "must be below 1.", call. = FALSE)
+    stop("`delta` is too large: delta times the number of ",
+         if (below_delta) "values below it" else "zeros",
+         " in a row must be below 1.", call. = FALSE)
   }
   smallest <- apply(Y, 1, function(y) if (any(y > 0)) min(y[y > 0]) else NA)
-  above <- which(n_zero > 0 & smallest < delta)
+  above <- if (below_delta) integer(0) else
+    which(n_zero > 0 & smallest < delta)
   if (length(above)) {
     warning("`delta` (", signif(delta, 3), ") is larger than the smallest ",
             "non-zero value in ", length(above), " row(s) (as low as ",
@@ -295,7 +331,10 @@ comp_replace_zeros <- function(Y, delta = 1e-3,
   }
   for (i in which(n_zero > 0)) {
     z <- is_zero[i, ]
-    Y[i, !z] <- Y[i, !z] * (1 - delta * sum(z))
+    # The parts kept are scaled to fill what the replaced ones leave; with
+    # below_delta they no longer sum to 1 on their own.
+    keep_sum <- if (below_delta) sum(Y[i, !z]) else 1
+    Y[i, !z] <- Y[i, !z] * (1 - delta * sum(z)) / keep_sum
     Y[i, z] <- delta
   }
   Y
