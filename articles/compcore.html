@@ -105,7 +105,12 @@ the same result. The alternative, <code>method = "squeeze"</code>,
 depends on the number of rows and should be applied once to the full
 data. For counts, a <code>delta</code> near 0.65 divided by a typical
 row total places zeros just below one observed count; see section 7 of
-<code><a href="../articles/compositional-primer.html">vignette("compositional-primer")</a></code>.</p>
+<code><a href="../articles/compositional-primer.html">vignette("compositional-primer")</a></code>.
+<code><a href="../reference/comp_replace_zeros.html">comp_replace_zeros()</a></code> warns when <code>delta</code> is
+larger than an observed value in the same row, since the replaced zero
+would then outrank a part that was seen, and when a part is zero in
+every row, since log-ratios against it carry no information about that
+part.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/comp_replace_zeros.html">comp_replace_zeros</a></span><span class="op">(</span><span class="va">Y</span>, delta <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Replacing 1 zeros in 1 rows (Immune: 1).</span></span>
@@ -134,10 +139,17 @@ contrasts part <code>j</code> with the parts after it.</p>
 <span><span class="co">#&gt; [1] "CM / Fib+Endo+Immune" "Fib / Endo+Immune"    "Endo / Immune"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">Z</span>, <span class="st">"basis"</span><span class="op">)</span>, <span class="st">"contrasts"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "CM / Fib+Endo+Immune" "Fib / Endo+Immune"    "Endo / Immune"</span></span></code></pre></div>
+<p>Before fitting a model to the coordinates,
+<code><a href="../reference/check_composition.html">check_logratio_variance()</a></code> stops when every row has the same
+composition or two parts are in a fixed ratio, since some log-ratio then
+has no variance to model. It returns silently when the data are
+fine.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/check_composition.html">check_logratio_variance</a></span><span class="op">(</span><span class="va">Y</span><span class="op">)</span></span></code></pre></div>
 <p>For coordinates with a meaning of their own, build balances from a
 sequential binary partition. Each column splits one group of parts into
 two.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">partition</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
 <span>  cm_vs_rest  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>CM <span class="op">=</span> <span class="fl">1</span>, Fib <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, Endo <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, Immune <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span>
 <span>  stromal_vs_immune <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span>
@@ -157,7 +169,7 @@ two.</p>
 transforms as <code>Q' V Q</code>. The heritability of one ilr
 coordinate changes with the basis. The variation matrix, every log-ratio
 summary and every proportion-scale summary do not.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">VA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.2</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">VP</span> <span class="op">&lt;-</span> <span class="va">VA</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/variation_matrix.html">variation_matrix</a></span><span class="op">(</span><span class="va">VA</span>, <span class="va">B</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="../reference/variation_matrix.html">variation_matrix</a></span><span class="op">(</span><span class="va">VP</span>, <span class="va">B</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -183,7 +195,7 @@ to the proportions, for comparison with work done on percentages. The
 exact method integrates over the phenotypic distribution by Monte Carlo;
 the delta method uses the Jacobian at the centre and overstates
 heritability of rare parts.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">Zb</span><span class="op">)</span></span>
 <span><span class="va">VA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">VR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">0.7</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -193,6 +205,11 @@ heritability of rare parts.</p>
 <span><span class="co">#&gt;          CM   Fib  Endo Immune</span></span>
 <span><span class="co">#&gt; exact 0.278 0.264 0.251  0.178</span></span>
 <span><span class="co">#&gt; delta 0.300 0.300 0.300  0.300</span></span></code></pre></div>
+<p><code>VA</code> and <code>VR</code> must be finite, symmetric and
+positive semi-definite, as fitted covariance matrices are; anything else
+is an error, because it would give heritabilities outside 0 to 1. A part
+with no phenotypic variance gets an <code>NA</code> heritability, with a
+warning, and so do its genetic correlations.</p>
 <p>Proportion-scale genetic correlations are pulled negative by closure,
 so report log-ratio correlations as the main result.</p>
 </div>

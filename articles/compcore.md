@@ -52,6 +52,11 @@ should be applied once to the full data. For counts, a `delta` near 0.65
 divided by a typical row total places zeros just below one observed
 count; see section 7 of
 [`vignette("compositional-primer")`](https://alexisgarretson.com/compcore/articles/compositional-primer.md).
+[`comp_replace_zeros()`](https://alexisgarretson.com/compcore/reference/comp_replace_zeros.md)
+warns when `delta` is larger than an observed value in the same row,
+since the replaced zero would then outrank a part that was seen, and
+when a part is zero in every row, since log-ratios against it carry no
+information about that part.
 
 ``` r
 
@@ -86,6 +91,17 @@ round(Z, 3)
 #> [1] "CM / Fib+Endo+Immune" "Fib / Endo+Immune"    "Endo / Immune"
 attr(attr(Z, "basis"), "contrasts")
 #> [1] "CM / Fib+Endo+Immune" "Fib / Endo+Immune"    "Endo / Immune"
+```
+
+Before fitting a model to the coordinates,
+[`check_logratio_variance()`](https://alexisgarretson.com/compcore/reference/check_composition.md)
+stops when every row has the same composition or two parts are in a
+fixed ratio, since some log-ratio then has no variance to model. It
+returns silently when the data are fine.
+
+``` r
+
+check_logratio_variance(Y)
 ```
 
 For coordinates with a meaning of their own, build balances from a
@@ -154,6 +170,12 @@ round(rbind(exact = exact$h2, delta = delta$h2), 3)
 #> exact 0.278 0.264 0.251  0.178
 #> delta 0.300 0.300 0.300  0.300
 ```
+
+`VA` and `VR` must be finite, symmetric and positive semi-definite, as
+fitted covariance matrices are; anything else is an error, because it
+would give heritabilities outside 0 to 1. A part with no phenotypic
+variance gets an `NA` heritability, with a warning, and so do its
+genetic correlations.
 
 Proportion-scale genetic correlations are pulled negative by closure, so
 report log-ratio correlations as the main result.
