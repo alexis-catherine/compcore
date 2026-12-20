@@ -1,9 +1,11 @@
 Package: compcore
 Title: Log-Ratio Transforms and Summaries for Compositional Traits
 Version: 0.0.0.9002
-Authors@R:
+Authors@R: c(
     person("Alexis", "Garretson", email = "alexis.garretson@genetics.utah.edu",
-           role = c("aut", "cre"))
+           role = c("aut", "cre")),
+    person("Aaron", "Quinlan", role = "ctb")
+  )
 Description: Light, dependency-free building blocks for analysing
     compositional traits (parts of a whole, such as proportions,
     percentages or counts, closed to sum to one within each individual).
