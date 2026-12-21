@@ -1,5 +1,9 @@
 # compcore
 
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/alexis-catherine/compcore/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/alexis-catherine/compcore/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
 Log-ratio transforms and summaries for compositional traits, shared by
 [compQG](https://alexisgarretson.com/compQG/) (animal models) and
 [qtl2comp](https://alexisgarretson.com/qtl2comp/) (QTL scans with R/qtl2).
