@@ -3,8 +3,10 @@
 ## Authors
 
 - **Alexis Garretson**. Author, maintainer.
+  [](https://orcid.org/0000-0002-7260-0131)
 
 - **Aaron Quinlan**. Author, contributor.
+  [](https://orcid.org/0000-0003-1756-0859)
 
 ## Citation
 
