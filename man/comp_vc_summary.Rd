@@ -41,13 +41,18 @@ model of the ilr coordinates:
 }
 \details{
 \itemize{
-\item \code{h2_trace}: total compositional heritability, \code{tr(VA) / tr(VA + VR)},
-the share of the total (Aitchison) variance of the composition that is
-genetic. Every orthonormal basis gives the same value.
+\item \code{h2_trace}: the trace heritability, \code{tr(VA) / tr(VA + VR)}. The trace
+of an ilr-scale covariance matrix is the sum of the clr variances, the
+total (Aitchison) variance of the composition, so \code{h2_trace} is the
+share of that total that is genetic. It is one number for the whole
+composition rather than the heritability of any one log-ratio, and it
+always lies between \code{h2_min} and \code{h2_max}. Every orthonormal basis
+gives the same value. (compQG's "total heritability" is a different
+quantity, direct plus maternal genetic variance.)
 \item \code{h2_min}, \code{h2_max}: the range of heritability over all log-contrasts,
 the eigenvalues of \verb{VP^-1 VA} with \code{VP = VA + VR}.
-\item \code{gmax_share} and \code{gmax[part]}: the share of \code{tr(VA)} on the leading
-genetic direction, and that direction as clr loadings, signed so that
+\item \code{gmax_share} and \code{gmax[part]}: the share of \code{tr(VA)} on g_max, the
+leading genetic direction, and g_max as clr loadings, signed so that
 the largest loading is positive (or to agree with \code{gmax_ref}).
 \item \code{h2_logratio[a/b]} and \code{rG_logratio[a/b ~ c/d]}: heritability of every
 pairwise log-ratio and the genetic correlations among them, from

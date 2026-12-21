@@ -198,13 +198,18 @@ coord_summaries <- function(VA, VP, basis) {
 #' (`VR`) covariance matrices, such as those from a multivariate mixed
 #' model of the ilr coordinates:
 #'
-#' * `h2_trace`: total compositional heritability, `tr(VA) / tr(VA + VR)`,
-#'   the share of the total (Aitchison) variance of the composition that is
-#'   genetic. Every orthonormal basis gives the same value.
+#' * `h2_trace`: the trace heritability, `tr(VA) / tr(VA + VR)`. The trace
+#'   of an ilr-scale covariance matrix is the sum of the clr variances, the
+#'   total (Aitchison) variance of the composition, so `h2_trace` is the
+#'   share of that total that is genetic. It is one number for the whole
+#'   composition rather than the heritability of any one log-ratio, and it
+#'   always lies between `h2_min` and `h2_max`. Every orthonormal basis
+#'   gives the same value. (compQG's "total heritability" is a different
+#'   quantity, direct plus maternal genetic variance.)
 #' * `h2_min`, `h2_max`: the range of heritability over all log-contrasts,
 #'   the eigenvalues of `VP^-1 VA` with `VP = VA + VR`.
-#' * `gmax_share` and `gmax[part]`: the share of `tr(VA)` on the leading
-#'   genetic direction, and that direction as clr loadings, signed so that
+#' * `gmax_share` and `gmax[part]`: the share of `tr(VA)` on g_max, the
+#'   leading genetic direction, and g_max as clr loadings, signed so that
 #'   the largest loading is positive (or to agree with `gmax_ref`).
 #' * `h2_logratio[a/b]` and `rG_logratio[a/b ~ c/d]`: heritability of every
 #'   pairwise log-ratio and the genetic correlations among them, from

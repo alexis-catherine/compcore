@@ -1,9 +1,10 @@
 # compcore 0.0.0.9002
 
 * New `comp_vc_summary()` gives the usual basis-free summaries of an
-  ilr-scale genetic and residual covariance in one call: total
-  compositional heritability (`h2_trace`), its range over log-contrasts,
-  the leading genetic direction `gmax`, pairwise log-ratio heritabilities
+  ilr-scale genetic and residual covariance in one call: the trace
+  heritability `h2_trace` (the genetic share of the total variance of the
+  composition), its range over log-contrasts, the leading genetic
+  direction g_max, pairwise log-ratio heritabilities
   and genetic correlations, and, given a mean, proportion-scale
   heritabilities and genetic correlations. Its documentation explains how
   to put a genetic covariance fitted per unit of a relationship matrix on
