@@ -230,6 +230,35 @@ round(variation_matrix(VA, Psi) / variation_matrix(VA + VR, Psi), 3)
 #> eos   0.455 0.369 0.231   NaN
 ```
 
+Three summaries describe the whole composition at once, and none of them
+depends on the basis either:
+
+- `h2_trace`, the trace heritability, is `tr(VA) / tr(VA + VR)`. The
+  trace of an ilr-scale covariance matrix is the sum of the clr
+  variances, the total variance of the composition, so `h2_trace` is the
+  share of that total that is genetic. It is a single number for the
+  whole composition, not the heritability of any one log-ratio.
+- `h2_min` and `h2_max` are the lowest and highest heritability of any
+  log-contrast, the eigenvalues of `(VA + VR)^-1 VA`. `h2_trace` always
+  lies between them.
+- g_max is the leading eigenvector of `VA`, written as clr loadings: the
+  direction in which the composition has most genetic variance.
+  `gmax_share` is its share of `tr(VA)`.
+
+[`comp_vc_summary()`](https://alexisgarretson.com/compcore/reference/comp_vc_summary.md)
+returns all of them, with the pairwise log-ratio summaries:
+
+``` r
+
+s <- comp_vc_summary(VA, VR, Psi)
+round(s[c("h2_trace", "h2_min", "h2_max", "gmax_share")], 3)
+#>   h2_trace     h2_min     h2_max gmax_share 
+#>      0.351      0.214      0.505      0.576
+round(s[grep("^gmax\\[", names(s))], 3)
+#>  gmax[neut] gmax[lymph]  gmax[mono]   gmax[eos] 
+#>       0.721       0.171      -0.283      -0.609
+```
+
 Report log-ratio heritabilities, genetic correlations between
 log-ratios, and proportion-scale summaries, all of which are basis-free.
 Report coordinate heritabilities only for a basis chosen for its

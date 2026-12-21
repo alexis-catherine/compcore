@@ -76,14 +76,14 @@ values near `1e-6` for cell types it finds absent. Literal replacement
 leaves these alone, so they become extreme log-ratios that can dominate
 a scan or a heritability estimate. With `below_delta = TRUE`, every
 value below `delta` (after each row is closed to sum to 1) is treated as
-a zero and set to `delta`, and the rest of the row is shrunk as for a
-zero, so `delta` acts as a detection limit. In deconvolved cell-type
-proportions this choice can move a QTL peak a long way (in one mouse
-liver data set, from `-log10 p` near 4 to above 7) while other loci do
-not move. Use it when a method's output has a floor of tiny values,
-choose `delta` near the smallest proportion you believe, and report
-results under both settings, keeping loci that hold under both apart
-from those that do not.
+a zero and set to `delta`, and the other parts are rescaled, keeping
+their ratios, so the row sums to 1. `delta` acts as a detection limit.
+In deconvolved cell-type proportions this choice can move a QTL peak a
+long way (in one mouse liver data set, from `-log10 p` near 4 to above
+7) while other loci do not move. Use it when a method's output has a
+floor of tiny values, choose `delta` near the smallest proportion you
+believe, and report results under both settings, keeping loci that hold
+under both apart from those that do not.
 
 Multiplicative replacement works one row at a time, so it gives the same
 result whether data are subset before or after. The squeeze does not:

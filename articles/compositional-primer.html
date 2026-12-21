@@ -267,6 +267,36 @@ log-ratio heritability at once:</p>
 <span><span class="co">#&gt; lymph 0.320   NaN 0.327 0.369</span></span>
 <span><span class="co">#&gt; mono  0.379 0.327   NaN 0.231</span></span>
 <span><span class="co">#&gt; eos   0.455 0.369 0.231   NaN</span></span></code></pre></div>
+<p>Three summaries describe the whole composition at once, and none of
+them depends on the basis either:</p>
+<ul>
+<li>
+<code>h2_trace</code>, the trace heritability, is
+<code>tr(VA) / tr(VA + VR)</code>. The trace of an ilr-scale covariance
+matrix is the sum of the clr variances, the total variance of the
+composition, so <code>h2_trace</code> is the share of that total that is
+genetic. It is a single number for the whole composition, not the
+heritability of any one log-ratio.</li>
+<li>
+<code>h2_min</code> and <code>h2_max</code> are the lowest and
+highest heritability of any log-contrast, the eigenvalues of
+<code>(VA + VR)^-1 VA</code>. <code>h2_trace</code> always lies between
+them.</li>
+<li>g_max is the leading eigenvector of <code>VA</code>, written as clr
+loadings: the direction in which the composition has most genetic
+variance. <code>gmax_share</code> is its share of
+<code>tr(VA)</code>.</li>
+</ul>
+<p><code><a href="../reference/comp_vc_summary.html">comp_vc_summary()</a></code> returns all of them, with the pairwise
+log-ratio summaries:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/comp_vc_summary.html">comp_vc_summary</a></span><span class="op">(</span><span class="va">VA</span>, <span class="va">VR</span>, <span class="va">Psi</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">s</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"h2_trace"</span>, <span class="st">"h2_min"</span>, <span class="st">"h2_max"</span>, <span class="st">"gmax_share"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   h2_trace     h2_min     h2_max gmax_share </span></span>
+<span><span class="co">#&gt;      0.351      0.214      0.505      0.576</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">s</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"^gmax\\["</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  gmax[neut] gmax[lymph]  gmax[mono]   gmax[eos] </span></span>
+<span><span class="co">#&gt;       0.721       0.171      -0.283      -0.609</span></span></code></pre></div>
 <p>Report log-ratio heritabilities, genetic correlations between
 log-ratios, and proportion-scale summaries, all of which are basis-free.
 Report coordinate heritabilities only for a basis chosen for its
@@ -282,7 +312,7 @@ ilr-scale genetic and residual distributions through the inverse
 transform. The default <code>"exact"</code> method integrates over the
 phenotypic distribution by Monte Carlo; <code>"delta"</code> uses the
 Jacobian at the centre only.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="../reference/comp_ilr.html">comp_ilr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.3</span>, <span class="fl">0.15</span>, <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span>, <span class="va">Psi</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/comp_to_proportion.html">comp_to_proportion</a></span><span class="op">(</span><span class="va">mu</span>, <span class="va">VA</span>, <span class="va">VR</span>, <span class="va">Psi</span>, n_mc <span class="op">=</span> <span class="fl">2e4</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ps</span><span class="op">$</span><span class="va">h2</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -296,7 +326,7 @@ describe different traits. Say which scale each result is on.</p>
 <p>The delta method can be far off for rare parts, which is why
 <code>"exact"</code> is the default. With a part at 0.5% and three times
 the variance:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mu_rare</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="../reference/comp_ilr.html">comp_ilr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.3</span>, <span class="fl">0.195</span>, <span class="fl">0.005</span><span class="op">)</span><span class="op">)</span>, <span class="va">Psi</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  exact <span class="op">=</span> <span class="fu"><a href="../reference/comp_to_proportion.html">comp_to_proportion</a></span><span class="op">(</span><span class="va">mu_rare</span>, <span class="fl">3</span> <span class="op">*</span> <span class="va">VA</span>, <span class="fl">3</span> <span class="op">*</span> <span class="va">VR</span>, <span class="va">Psi</span>, n_mc <span class="op">=</span> <span class="fl">2e4</span>,</span>
@@ -314,7 +344,7 @@ percentages, as measured, move together genetically. Part of each is
 forced by closure: the rows of a proportion-scale covariance matrix sum
 to zero, so the genetic covariances of one part with all the others add
 to minus its own genetic variance.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ps</span><span class="op">$</span><span class="va">rG</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        neut lymph  mono   eos</span></span>
 <span><span class="co">#&gt; neut   1.00 -0.66 -0.63 -0.62</span></span>
@@ -330,7 +360,7 @@ about absolute amounts. What can be estimated is the genetic correlation
 between log-ratios, such as each part against a common reference, or
 between balances of a partition chosen in advance. Report those as the
 main result:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">W_ref</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/parse_logratios.html">parse_logratios</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"neut/lymph"</span>, <span class="st">"mono/lymph"</span>, <span class="st">"eos/lymph"</span><span class="op">)</span>,</span>
 <span>                         <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">props</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/logratio_summaries.html">logratio_summaries</a></span><span class="op">(</span><span class="va">VA</span>, <span class="va">VA</span> <span class="op">+</span> <span class="va">VR</span>, <span class="va">Psi</span>, <span class="va">W_ref</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -350,7 +380,7 @@ log-ratio coordinates. Zeros are common for rare parts in count data: a
 200-cell differential may not include an eosinophil.
 <code><a href="../reference/comp_ilr.html">comp_ilr()</a></code> stops at zeros and says where they are, and
 <code><a href="../reference/comp_replace_zeros.html">comp_replace_zeros()</a></code> offers two ways to replace them:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/closure.html">closure</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>neut <span class="op">=</span> <span class="fl">120</span>, lymph <span class="op">=</span> <span class="fl">75</span>, mono <span class="op">=</span> <span class="fl">5</span>, eos <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>                   <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>neut <span class="op">=</span> <span class="fl">90</span>, lymph <span class="op">=</span> <span class="fl">95</span>, mono <span class="op">=</span> <span class="fl">12</span>, eos <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/comp_replace_zeros.html">comp_replace_zeros</a></span><span class="op">(</span><span class="va">Y</span>, delta <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span></span>
@@ -385,7 +415,7 @@ whatever the counts, so in a large data set it behaves like a very small
 averages about 1%, count 200 cells from each of 2,000 individuals, and
 compare the variance of <code>log(eos / lymph)</code> after replacement
 with its variance in the true proportions:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">true_props</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/closure.html">closure</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">amounts</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2000</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>,</span>
 <span>                            eos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Lognormal.html" class="external-link">rlnorm</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fl">0.6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -430,7 +460,7 @@ nothing there, since nothing is exactly zero, and those values become
 log-ratios far out in the tail. <code>below_delta = TRUE</code> treats
 every value below <code>delta</code> as a zero, so <code>delta</code>
 acts as a detection limit:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Yd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cm <span class="op">=</span> <span class="fl">0.62</span>, fib <span class="op">=</span> <span class="fl">0.30</span>, endo <span class="op">=</span> <span class="fl">0.0799990</span>, imm <span class="op">=</span> <span class="fl">1e-6</span><span class="op">)</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cm <span class="op">=</span> <span class="fl">0.55</span>, fib <span class="op">=</span> <span class="fl">0.33</span>, endo <span class="op">=</span> <span class="fl">0.0900000</span>, imm <span class="op">=</span> <span class="fl">0.03</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/comp_replace_zeros.html">comp_replace_zeros</a></span><span class="op">(</span><span class="va">Yd</span>, delta <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span>                      <span class="co"># unchanged</span></span>

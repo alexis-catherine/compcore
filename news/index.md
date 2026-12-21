@@ -5,13 +5,13 @@
 - New
   [`comp_vc_summary()`](https://alexisgarretson.com/compcore/reference/comp_vc_summary.md)
   gives the usual basis-free summaries of an ilr-scale genetic and
-  residual covariance in one call: total compositional heritability
-  (`h2_trace`), its range over log-contrasts, the leading genetic
-  direction `gmax`, pairwise log-ratio heritabilities and genetic
-  correlations, and, given a mean, proportion-scale heritabilities and
-  genetic correlations. Its documentation explains how to put a genetic
-  covariance fitted per unit of a relationship matrix on the scale of
-  the sample.
+  residual covariance in one call: the trace heritability `h2_trace`
+  (the genetic share of the total variance of the composition), its
+  range over log-contrasts, the leading genetic direction g_max,
+  pairwise log-ratio heritabilities and genetic correlations, and, given
+  a mean, proportion-scale heritabilities and genetic correlations. Its
+  documentation explains how to put a genetic covariance fitted per unit
+  of a relationship matrix on the scale of the sample.
 - [`comp_replace_zeros()`](https://alexisgarretson.com/compcore/reference/comp_replace_zeros.md)
   gains `below_delta = FALSE`. With `TRUE`, values below `delta` count
   as zeros, so `delta` acts as a detection limit for estimated

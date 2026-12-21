@@ -98,13 +98,18 @@ them, to compare directions across fits.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
-<ul><li><p><code>h2_trace</code>: total compositional heritability, <code>tr(VA) / tr(VA + VR)</code>,
-the share of the total (Aitchison) variance of the composition that is
-genetic. Every orthonormal basis gives the same value.</p></li>
+<ul><li><p><code>h2_trace</code>: the trace heritability, <code>tr(VA) / tr(VA + VR)</code>. The trace
+of an ilr-scale covariance matrix is the sum of the clr variances, the
+total (Aitchison) variance of the composition, so <code>h2_trace</code> is the
+share of that total that is genetic. It is one number for the whole
+composition rather than the heritability of any one log-ratio, and it
+always lies between <code>h2_min</code> and <code>h2_max</code>. Every orthonormal basis
+gives the same value. (compQG's "total heritability" is a different
+quantity, direct plus maternal genetic variance.)</p></li>
 <li><p><code>h2_min</code>, <code>h2_max</code>: the range of heritability over all log-contrasts,
 the eigenvalues of <code>VP^-1 VA</code> with <code>VP = VA + VR</code>.</p></li>
-<li><p><code>gmax_share</code> and <code>gmax[part]</code>: the share of <code>tr(VA)</code> on the leading
-genetic direction, and that direction as clr loadings, signed so that
+<li><p><code>gmax_share</code> and <code>gmax[part]</code>: the share of <code>tr(VA)</code> on g_max, the
+leading genetic direction, and g_max as clr loadings, signed so that
 the largest loading is positive (or to agree with <code>gmax_ref</code>).</p></li>
 <li><p><code>h2_logratio[a/b]</code> and <code>rG_logratio[a/b ~ c/d]</code>: heritability of every
 pairwise log-ratio and the genetic correlations among them, from
