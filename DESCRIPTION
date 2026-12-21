@@ -17,7 +17,7 @@ Description: Lightweight building blocks for analysing compositional
     variation matrix, named log-ratios and the map of ilr-scale covariance
     matrices back to the proportion scale. Shared by the 'compQG' and
     'qtl2comp' packages.
-License: GPL-3
+License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends:
