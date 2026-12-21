@@ -6,8 +6,8 @@ Authors@R: c(
            role = c("aut", "cre")),
     person("Aaron", "Quinlan", role = c("aut", "ctb"))
   )
-Description: Light, dependency-free building blocks for analysing
-    compositional traits (parts of a whole, such as proportions,
+Description: Lightweight building blocks for analysing compositional
+    traits (parts of a whole, such as proportions,
     percentages or counts, closed to sum to one within each individual).
     Provides isometric log-ratio transforms with pivot and balance bases
     (Egozcue et al. 2003 <doi:10.1023/A:1023818214614>), zero replacement

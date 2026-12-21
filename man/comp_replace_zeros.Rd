@@ -68,7 +68,8 @@ types it finds absent. Literal replacement leaves these alone, so they
 become extreme log-ratios that can dominate a scan or a heritability
 estimate. With \code{below_delta = TRUE}, every value below \code{delta}
 (after each row is closed to sum to 1) is treated as a zero and set to
-\code{delta}, and the rest of the row is shrunk as for a zero, so \code{delta}
+\code{delta}, and the other parts are rescaled, keeping their ratios, so the
+row sums to 1. \code{delta}
 acts as a detection limit. In deconvolved cell-type proportions this
 choice can move a QTL peak a long way (in one mouse liver data set,
 from \verb{-log10 p} near 4 to above 7) while other loci do not move. Use
