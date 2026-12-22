@@ -15,8 +15,9 @@ parse_logratios(logratios, parts)
 
 - logratios:
 
-  Character vector such as `c("fat/water", "fat+prot/lcts")`. Spaces are
-  ignored.
+  Character vector such as `c("fat/water", "fat+prot/lcts")`. Spaces
+  around part names are ignored. Part names may themselves contain
+  spaces, `+` or `/`, as in `"CD4+ + CD8+ / B cell"`.
 
 - parts:
 
