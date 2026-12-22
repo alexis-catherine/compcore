@@ -118,7 +118,9 @@ comp_to_proportion <- function(mu, VA, VR, basis,
 #' This is experimental: its name and arguments may change.
 #'
 #' @param logratios Character vector such as `c("fat/water",
-#'   "fat+prot/lcts")`. Spaces are ignored.
+#'   "fat+prot/lcts")`. Spaces around part names are ignored. Part names
+#'   may themselves contain spaces, `+` or `/`, as in
+#'   `"CD4+ + CD8+ / B cell"`.
 #' @param parts Part names.
 #' @return A `D x m` matrix with rows named after `parts` and columns after
 #'   the log-ratios; each column sums to zero.
@@ -137,14 +139,14 @@ parse_logratios <- function(logratios, parts) {
          paste(unique(parts[duplicated(parts)]), collapse = ", "), ".",
          call. = FALSE)
   }
-  labels <- gsub("\\s+", "", logratios)
+  labels <- decode_parts(encode_parts(logratios, parts), parts)
   if (anyDuplicated(labels)) {
     stop("`logratios` has duplicates.", call. = FALSE)
   }
   W <- matrix(0, length(parts), length(labels),
               dimnames = list(parts, labels))
   for (j in seq_along(labels)) {
-    W[, j] <- logratio_weights(labels[j], parts)
+    W[, j] <- logratio_weights(logratios[j], parts)
   }
   W
 }
@@ -350,18 +352,22 @@ contrast_summaries <- function(VA, VP, W, labels, what, skip_h2 = NULL) {
 
 # Clr weights of one log-ratio label such as "fat+prot/lcts".
 logratio_weights <- function(x, parts) {
-  sides <- strsplit(x, "/", fixed = TRUE)[[1]]
+  sides <- strsplit(encode_parts(x, parts), "/", fixed = TRUE)[[1]]
   if (length(sides) != 2 || any(sides == "")) {
     stop("Write each log-ratio as \"numerator/denominator\", for example ",
          '"fat/water" or "fat+prot/lcts"; got "', x, '".', call. = FALSE)
   }
-  num <- strsplit(sides[1], "+", fixed = TRUE)[[1]]
-  den <- strsplit(sides[2], "+", fixed = TRUE)[[1]]
+  num <- decode_parts(strsplit(sides[1], "+", fixed = TRUE)[[1]], parts)
+  den <- decode_parts(strsplit(sides[2], "+", fixed = TRUE)[[1]], parts)
   unknown <- setdiff(c(num, den), parts)
   if (length(unknown)) {
+    # A "+" left inside a name means a joining "+" was read as part of it.
+    hint <- if (any(grepl("+", unknown, fixed = TRUE))) {
+      ' Put spaces around each "+" that joins parts, as in "CD4 + CD8".'
+    }
     stop("Unknown part(s) in `logratios`: ",
          paste(unknown, collapse = ", "), ". The parts are ",
-         paste(parts, collapse = ", "), ".", call. = FALSE)
+         paste(parts, collapse = ", "), ".", hint, call. = FALSE)
   }
   if (length(intersect(num, den)) || anyDuplicated(c(num, den))) {
     stop('Each part may appear only once in a log-ratio; got "', x, '".',
@@ -371,6 +377,26 @@ logratio_weights <- function(x, parts) {
   w[num] <- 1 / length(num)
   w[den] <- -1 / length(den)
   w
+}
+
+# Part names can contain the characters that log-ratios are split on, as in
+# "CD4+" or "B cell". encode_parts() swaps each name for one private-use
+# character (longest name first, so "CD4+" is found before "CD4") and then
+# drops spaces; decode_parts() puts the names back.
+encode_parts <- function(x, parts) {
+  keys <- intToUtf8(0xE000 + seq_along(parts), multiple = TRUE)
+  for (i in order(nchar(parts), decreasing = TRUE)) {
+    x <- gsub(parts[i], keys[i], x, fixed = TRUE)
+  }
+  gsub("\\s+", "", x)
+}
+
+decode_parts <- function(x, parts) {
+  keys <- intToUtf8(0xE000 + seq_along(parts), multiple = TRUE)
+  for (i in seq_along(parts)) {
+    x <- gsub(keys[i], parts[i], x, fixed = TRUE)
+  }
+  x
 }
 
 # Ratios of variances, such as heritabilities. A denominator that is zero,

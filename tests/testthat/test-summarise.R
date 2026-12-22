@@ -164,3 +164,28 @@ test_that("comp_vc_summary() gives basis-free summaries", {
   expect_equal(unname(s3[paste0("h2_prop[", parts, "]")]), unname(bt$h2))
   expect_error(comp_vc_summary(VA[1:2, 1:2], VR, B1), "3 x 3")
 })
+
+test_that("log-ratios can name parts containing spaces, + or /", {
+  parts <- c("B cell", "CD4+", "CD8+", "NK/ILC")
+  W <- parse_logratios(c("B cell/CD4+", "CD4+ + CD8+ / B cell",
+                         "NK/ILC / CD8+"), parts)
+  expect_equal(colnames(W), c("B cell/CD4+", "CD4++CD8+/B cell",
+                              "NK/ILC/CD8+"))
+  expect_equal(unname(W[, 1]), c(1, -1, 0, 0))
+  expect_equal(unname(W[, 2]), c(-1, 0.5, 0.5, 0))
+  expect_equal(unname(W[, 3]), c(0, 0, -1, 1))
+  
+  # "CD4" and "CD4+" are different parts.
+  W <- parse_logratios(c("CD4/CD8", "CD4+/CD8"), c("CD4", "CD4+", "CD8"))
+  expect_equal(unname(W), cbind(c(1, 0, -1), c(0, 1, -1)))
+  
+  expect_error(parse_logratios("B cells/CD4+", parts),
+               "Unknown part(s) in `logratios`: B cells.", fixed = TRUE)
+  
+  # "CD4+CD8" reads as the part "CD4+" next to "CD8"; the error says how to
+  # write it, and writing it that way works.
+  parts <- c("CD4", "CD4+", "CD8", "Mono")
+  expect_error(parse_logratios("CD4+CD8/Mono", parts), "Put spaces around")
+  W <- parse_logratios("CD4 + CD8/Mono", parts)
+  expect_equal(unname(W[, 1]), c(0.5, 0, 0.5, -1))
+})

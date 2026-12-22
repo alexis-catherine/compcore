@@ -7,7 +7,9 @@
 parse_logratios(logratios, parts)
 }
 \arguments{
-\item{logratios}{Character vector such as \code{c("fat/water", "fat+prot/lcts")}. Spaces are ignored.}
+\item{logratios}{Character vector such as \code{c("fat/water", "fat+prot/lcts")}. Spaces around part names are ignored. Part names
+may themselves contain spaces, \code{+} or \code{/}, as in
+\code{"CD4+ + CD8+ / B cell"}.}
 
 \item{parts}{Part names.}
 }
