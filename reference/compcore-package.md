@@ -43,7 +43,12 @@ Useful links:
 ## Author
 
 **Maintainer**: Alexis Garretson <alexis.garretson@genetics.utah.edu>
+([ORCID](https://orcid.org/0000-0002-7260-0131))
 
 Authors:
 
-- Aaron Quinlan \[contributor\]
+- Alexis Garretson <alexis.garretson@genetics.utah.edu>
+  ([ORCID](https://orcid.org/0000-0002-7260-0131))
+
+- Aaron Quinlan ([ORCID](https://orcid.org/0000-0003-1756-0859))
+  \[contributor\]
