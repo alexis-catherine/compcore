@@ -32,8 +32,8 @@ parse_logratios(c("fat/water", "fat+prot / lcts"),
                      c("fat", "prot", "lcts", "water"))
 }
 \seealso{
-Other log-ratio summaries: 
-\code{\link{comp_vc_summary}()},
-\code{\link{logratio_summaries}()}
+Other log-ratio summaries:
+\code{\link[=comp_vc_summary]{comp_vc_summary()}},
+\code{\link[=logratio_summaries]{logratio_summaries()}}
 }
 \concept{log-ratio summaries}

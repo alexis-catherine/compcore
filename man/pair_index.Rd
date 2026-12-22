@@ -45,16 +45,16 @@ contrast_labels(B)
 match_basis(B, c("c", "a", "b"))
 }
 \seealso{
-Other composition tools: 
-\code{\link{check_composition}()},
-\code{\link{closure}()},
-\code{\link{comp_ilr}()},
-\code{\link{comp_ilr_basis}()},
-\code{\link{comp_replace_zeros}()},
-\code{\link{comp_sbp_basis}()},
-\code{\link{comp_to_proportion}()},
-\code{\link{fixed_effect_cov}()},
-\code{\link{ilr_jacobian}()},
-\code{\link{variation_matrix}()}
+Other composition tools:
+\code{\link[=check_composition]{check_composition()}},
+\code{\link[=closure]{closure()}},
+\code{\link[=comp_ilr]{comp_ilr()}},
+\code{\link[=comp_ilr_basis]{comp_ilr_basis()}},
+\code{\link[=comp_replace_zeros]{comp_replace_zeros()}},
+\code{\link[=comp_sbp_basis]{comp_sbp_basis()}},
+\code{\link[=comp_to_proportion]{comp_to_proportion()}},
+\code{\link[=fixed_effect_cov]{fixed_effect_cov()}},
+\code{\link[=ilr_jacobian]{ilr_jacobian()}},
+\code{\link[=variation_matrix]{variation_matrix()}}
 }
 \concept{composition tools}

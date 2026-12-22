@@ -55,8 +55,8 @@ W <- parse_logratios(c("a/b", "a+b/c"), rownames(B))
 logratio_summaries(VA, VP, B, W)
 }
 \seealso{
-Other log-ratio summaries: 
-\code{\link{comp_vc_summary}()},
-\code{\link{parse_logratios}()}
+Other log-ratio summaries:
+\code{\link[=comp_vc_summary]{comp_vc_summary()}},
+\code{\link[=parse_logratios]{parse_logratios()}}
 }
 \concept{log-ratio summaries}

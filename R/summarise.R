@@ -224,12 +224,13 @@ coord_summaries <- function(VA, VP, basis) {
 #' @section Scale of `VA`: A heritability needs `VA` on the scale of the
 #'   genetic variance among the individuals measured. Mixed models
 #'   parameterise it per unit of a relationship matrix `A`, so the genetic
-#'   variance in the sample is `VA` times the mean of `diag(A)` (minus the
-#'   mean of `A`, which is small in large outbred samples). For example,
-#'   qtl2comp's `est_comp_vc()` uses `A = 2K` with qtl2's kinship `K`, as
-#'   [qtl2::est_herit()] does, and its `summary()` method passes
-#'   `VA = G * mean(diag(2 * K))`. In inbred strains `diag(2K)` is 2, so
-#'   the scaling doubles `G`; in outbred mice it is close to 1.
+#'   variance in the sample is `VA` times the mean of `diag(A)` minus the
+#'   mean of the off-diagonal of `A`. With a pedigree the second mean is
+#'   often near zero, but with a marker-based kinship it can be large. For
+#'   example, qtl2comp's `est_comp_vc()` uses `A = 2K` with qtl2's kinship
+#'   `K`, as [qtl2::est_herit()] does, and its `summary()` method applies
+#'   this factor: about 1 in BXD strains, 1.75 in the CC, 0.9 in the DO and
+#'   0.4 to 0.5 in an F2.
 #'
 #' These summaries are experimental: their names and arguments may change.
 #'

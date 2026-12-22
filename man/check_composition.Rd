@@ -57,16 +57,16 @@ check_logratio_variance(rbind(c(a = 5, b = 3, c = 2), c(1, 1, 8)))
 check_basis(comp_ilr_basis(3), 3)
 }
 \seealso{
-Other composition tools: 
-\code{\link{closure}()},
-\code{\link{comp_ilr}()},
-\code{\link{comp_ilr_basis}()},
-\code{\link{comp_replace_zeros}()},
-\code{\link{comp_sbp_basis}()},
-\code{\link{comp_to_proportion}()},
-\code{\link{fixed_effect_cov}()},
-\code{\link{ilr_jacobian}()},
-\code{\link{pair_index}()},
-\code{\link{variation_matrix}()}
+Other composition tools:
+\code{\link[=closure]{closure()}},
+\code{\link[=comp_ilr]{comp_ilr()}},
+\code{\link[=comp_ilr_basis]{comp_ilr_basis()}},
+\code{\link[=comp_replace_zeros]{comp_replace_zeros()}},
+\code{\link[=comp_sbp_basis]{comp_sbp_basis()}},
+\code{\link[=comp_to_proportion]{comp_to_proportion()}},
+\code{\link[=fixed_effect_cov]{fixed_effect_cov()}},
+\code{\link[=ilr_jacobian]{ilr_jacobian()}},
+\code{\link[=pair_index]{pair_index()}},
+\code{\link[=variation_matrix]{variation_matrix()}}
 }
 \concept{composition tools}

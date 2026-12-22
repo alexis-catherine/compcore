@@ -69,12 +69,13 @@ The names follow those of compQG, so tables from the two line up.
  A heritability needs \code{VA} on the scale of the
 genetic variance among the individuals measured. Mixed models
 parameterise it per unit of a relationship matrix \code{A}, so the genetic
-variance in the sample is \code{VA} times the mean of \code{diag(A)} (minus the
-mean of \code{A}, which is small in large outbred samples). For example,
-qtl2comp's \code{est_comp_vc()} uses \verb{A = 2K} with qtl2's kinship \code{K}, as
-\code{\link[qtl2:est_herit]{qtl2::est_herit()}} does, and its \code{summary()} method passes
-\code{VA = G * mean(diag(2 * K))}. In inbred strains \verb{diag(2K)} is 2, so
-the scaling doubles \code{G}; in outbred mice it is close to 1.
+variance in the sample is \code{VA} times the mean of \code{diag(A)} minus the
+mean of the off-diagonal of \code{A}. With a pedigree the second mean is
+often near zero, but with a marker-based kinship it can be large. For
+example, qtl2comp's \code{est_comp_vc()} uses \verb{A = 2K} with qtl2's kinship
+\code{K}, as \code{\link[qtl2:est_herit]{qtl2::est_herit()}} does, and its \code{summary()} method applies
+this factor: about 1 in BXD strains, 1.75 in the CC, 0.9 in the DO and
+0.4 to 0.5 in an F2.
 
 These summaries are experimental: their names and arguments may change.
 }
@@ -89,8 +90,8 @@ mu <- as.numeric(comp_ilr(rbind(c(0.6, 0.3, 0.1)), B))
 comp_vc_summary(VA, VR, B, mu = mu, n_mc = 1e4, seed = 1)
 }
 \seealso{
-Other log-ratio summaries: 
-\code{\link{logratio_summaries}()},
-\code{\link{parse_logratios}()}
+Other log-ratio summaries:
+\code{\link[=logratio_summaries]{logratio_summaries()}},
+\code{\link[=parse_logratios]{parse_logratios()}}
 }
 \concept{log-ratio summaries}

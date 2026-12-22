@@ -28,16 +28,16 @@ This is experimental: its name and arguments may change.
 fixed_effect_cov(rbind(c(0, 1), c(1, 1), c(2, 1)), 2)
 }
 \seealso{
-Other composition tools: 
-\code{\link{check_composition}()},
-\code{\link{closure}()},
-\code{\link{comp_ilr}()},
-\code{\link{comp_ilr_basis}()},
-\code{\link{comp_replace_zeros}()},
-\code{\link{comp_sbp_basis}()},
-\code{\link{comp_to_proportion}()},
-\code{\link{ilr_jacobian}()},
-\code{\link{pair_index}()},
-\code{\link{variation_matrix}()}
+Other composition tools:
+\code{\link[=check_composition]{check_composition()}},
+\code{\link[=closure]{closure()}},
+\code{\link[=comp_ilr]{comp_ilr()}},
+\code{\link[=comp_ilr_basis]{comp_ilr_basis()}},
+\code{\link[=comp_replace_zeros]{comp_replace_zeros()}},
+\code{\link[=comp_sbp_basis]{comp_sbp_basis()}},
+\code{\link[=comp_to_proportion]{comp_to_proportion()}},
+\code{\link[=ilr_jacobian]{ilr_jacobian()}},
+\code{\link[=pair_index]{pair_index()}},
+\code{\link[=variation_matrix]{variation_matrix()}}
 }
 \concept{composition tools}
